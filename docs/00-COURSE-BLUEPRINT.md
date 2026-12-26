@@ -25,18 +25,19 @@ By the end of this 2-hour course, a fresh graduate will be able to:
 
 ---
 
-## Complete 2-Hour Schedule
+## Complete 2-Hour Schedule (Smooth 9-Step Staircase)
 
 | # | Chapter | Time | Duration | Key Deliverables on Screen | Script File |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Intro & CI/CD Mental Model | `00:00 – 00:14` | 14 min | Camera intro, Sprout Up slides 1–4, CI vs Delivery vs Deployment, GitHub Actions anatomy | `docs/transcript/01-intro-and-cicd-concepts.md` |
-| 2 | Demo App Tour & First Workflow | `00:14 – 00:30` | 16 min | Run `sprout-up-cicd-demo` locally, `/health` & `/api/courses`, push `.github/workflows/hello.yml` (`01-hello-workflow.yml`) | `docs/transcript/02-app-and-first-workflow.md` |
-| 3 | Real CI Pipeline, Caching & Matrix | `00:30 – 00:50` | 20 min | Build `ci.yml` (`02` -> `03`): lint, typecheck, `npm ci`, cache hit before/after, matrix Node 20 & 22, coverage, build artifact, `concurrency`, `npm audit` | `docs/transcript/03-ci-pipeline-cache-matrix.md` |
-| 4 | Branch Protection & Failure Debugging | `00:50 – 01:02` | 12 min | GitHub Ruleset on `main`, intentional broken test PR (blocked merge), read Actions logs, fix & push green PR, merge | `docs/transcript/04-branch-protection-and-failures.md` |
-| 5 | Hardened Docker & GHCR | `01:02 – 01:20` | 18 min | Multi-stage `Dockerfile`, `.dockerignore`, `USER node`, `HEALTHCHECK`, `04-docker-build-ghcr.yml`, GHCR Packages UI, immutable `sha-` tags vs `:latest` | `docs/transcript/05-docker-and-ghcr.md` |
-| 6 | Security: Trivy, CodeQL & Dependabot | `01:20 – 01:32` | 12 min | `05-security-trivy.yml`, `codeql.yml`, `dependabot.yml`, Security tab overview, `permissions`, `${{ }}` injection warning, SHA pinning (2026 Trivy supply-chain lesson) | `docs/transcript/06-security-trivy-codeql-dependabot.md` |
-| 7 | CD to VPS (`altare`), Staging & Approvals | `01:32 – 01:50` | 18 min | SSH secrets, live `staging` (`:28816`) -> `production` (`:26436`) with Required Reviewers approval gate, atomic symlink releases, live side-by-side browser refresh, healthcheck auto-rollback (+ `deploy-remote.sh` Docker VPS note) | `docs/transcript/07-cd-ssh-altare-environments.md` |
-| 8 | SemVer Releases, Alerts, Rollback & Reusable CI | `01:50 – 02:02` | 12 min | Push `v1.0.0` & `v1.1.0` (`release.yml`), Discord webhook (`notify`), manual `rollback.yml` back to `1.0.0`, `reusable-node-ci.yml`, interview tips & Sprout Up outro | `docs/transcript/08-semver-notifications-rollback-reusable.md` |
+| 1 | Mental Model & Basics Primers | `00:00 – 00:16` | 16 min | Camera intro, CI vs Delivery vs Deployment, 4 Actions words, 3 tiny primers (Git/PR, YAML, Env/SSH), Slides 1–8 | `docs/transcript/01-intro-concepts-and-primers.md` |
+| 2 | Demo App Tour & Hello Runner | `00:16 – 00:30` | 14 min | Run `sprout-up-cicd-demo` locally, **live blank-file `hello.yml`** on `demo/01-hello-workflow` -> green run | `docs/transcript/02-app-and-hello-runner.md` |
+| 3 | Baby CI: Just One Simple Job | `00:30 – 00:42` | 12 min | `.github-step-by-step/02-ci-lint-typecheck-test.yml`: `checkout`, `setup-node`, `npm ci`, lint, typecheck, test, build (1 linear job!) | `docs/transcript/03-baby-ci-single-job.md` |
+| 4 | Branch Protection & Broken PR | `00:42 – 00:54` | 12 min | Active `Protect main` Ruleset, break `tests/validation.test.ts` on PR -> blocked merge -> read Vitest log -> fix -> squash merge | `docs/transcript/04-branch-protection-and-broken-pr.md` |
+| 5 | Upgrade CI: One Pain → One Fix | `00:54 – 01:08` | 14 min | `02` -> `03` -> `ci.yml`: `cache: npm`, parallel jobs + `needs:`, Node 20/22 matrix, `concurrency`, `upload-artifact`, 30s bonus (`timeout-minutes`, `npm audit`) | `docs/transcript/05-upgrade-ci-one-pain-one-fix.md` |
+| 6 | Basic Docker & GHCR | `01:08 – 01:22` | 14 min | Simple **2-stage idea first**, `.dockerignore`, `USER node`, `04-docker-build-ghcr.yml`, immutable `sha-` tags vs `:latest`, GitHub Packages UI | `docs/transcript/06-basic-docker-and-ghcr.md` |
+| 7 | Security: Trivy, 3-Stage Fix, CodeQL & Dependabot | `01:22 – 01:36` | 14 min | Trivy caught **39 CVEs** -> NOW reveal **3-stage `Dockerfile`** (`deps` + `apk upgrade` + strip `npm`), CodeQL, live Dependabot PR #2 vs #3, 3 simple rules + SHA pinning bonus | `docs/transcript/07-security-trivy-3stage-codeql-dependabot.md` |
+| 8 | Live Deploy: Staging → Approve → Prod | `01:36 – 01:50` | 14 min | Simple mental model first, SSH secrets, live `staging` (`:28816`) -> **Approve** -> `production` (`:26436`), *then* symlink releases + auto-rollback (+ `deploy-remote.sh` note) | `docs/transcript/08-live-deploy-staging-approve-prod.md` |
+| 9 | SemVer Releases, Rollback & Wrap-Up | `01:50 – 02:02` | 12 min | Tag `v1.0.0` -> `"Kubernetes 101"` -> `v1.1.0`, Discord alert, 1-click **Rollback Production** to `v1.0.0`, 1-min Reusable CI teaser, CV tips & outro | `docs/transcript/09-releases-rollback-alerts-wrapup.md` |
 
 ---
 

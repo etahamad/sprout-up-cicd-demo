@@ -3,6 +3,8 @@ name: Hello Sprout Up
 
 on:
   push:
+    branches: [main, "demo/**"]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 

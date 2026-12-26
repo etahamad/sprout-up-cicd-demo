@@ -1,9 +1,10 @@
-# Sprout Up — CI/CD with GitHub Actions (Full 2-Hour Egyptian Arabic Teleprompter Script)
+# Sprout Up — CI/CD with GitHub Actions (Full 2-Hour Smooth Staircase Script)
 
-# Chapter 1 — Intro & CI/CD Mental Model (`00:00 – 00:14`)
+# Chapter 1 — Mental Model & Basics Primers (`00:00 – 00:16`)
 
-**Duration**: ~14 minutes  
-**Assets**: Camera + `docs/slides.html` (Slides 1 → 5)
+**Duration**: ~16 minutes  
+**Goal**: Understand *why* CI/CD exists, the difference between CI / Delivery / Deployment, and the 3 tiny prerequisites (Git/PR, YAML, Env/SSH) — with **zero scary jargon** yet!  
+**Assets**: Camera + `docs/slides.html` (Slides 1 → 8)
 
 ---
 
@@ -11,237 +12,168 @@
 
 `[CAMERA]`
 
-أهلاً بيكم يا شباب في كورس جديد على **Sprout Up**.
+أهلاً بيكم يا شباب في كورس جديد على **Sprout Up**!
 
-لو إنت طالب حاسبات ومعلومات، أو لسه متخرج، أو حتى بدأت أول شغلانة ليك كـ Software Engineer… أكيد سمعت الناس في الشركات أو في إعلانات الشغل بيقولوا جملة واحدة تقريباً في كل حتة:
-**"لازم تكون عارف CI/CD."**
+لو إنت طالب حاسبات ومعلومات، أو لسه متخرج، أو بدأت أول شغلانة ليك… أكيد شوفت في إعلانات الشغل جملة: **"مطلوب أساسيات CI/CD."**
 
-وساعات الواحد وهو لسه بيبدأ، بيسمع الاختصار ده فيتخض. يحس إنه محتاج يكون DevOps Engineer عنده عشر سنين خبرة، ولا حافظ Kubernetes ومية أداة عشان يفهمه.
+وساعات الواحد وهو لسه بيبدأ، بيسمع المصطلح ده فيحس إنه محتاج يحفظ مية أداة ويبقى DevOps Engineer عنده عشر سنين خبرة. الحقيقة؟ **الموضوع أبسط بكتير مما تتخيل!**
 
-الحقيقة؟ الموضوع أبسط وأمتع بكتير مما تتخيل.
+في الساعتين الجايين دول هنمشي **درجة درجة** — كل خطوة بتحل مشكلة واحدة بس، ومش هننط مرة واحدة للحاجات الصعبة:
+- هنبدأ بملف صغير خالص من 17 سطر نكتبه **بإيدينا من الصفر**.
+- بعدين نحوله لـ **CI بسيطة** في job واحدة (وبس!).
+- نجرب نكسر test بالقصد ونشوف إزاي الـ CI بتوقفنا قبل ما نبوظ `main`.
+- بعدين نطورها **واحدة واحدة**: caching، parallel، matrix، Docker، security، وفي الآخر نرفع **لايف** على سيرفر حقيقي قدام عنينا على بورت `28816` (`staging`) و `26436` (`production`)، ونعمل **rollback** يرجع النسخة القديمة في ثواني!
 
-في الساعتين الجايين دول، إحنا مش هنتكلم كلام نظري ومش هنقف عند `echo "Hello World"`. إحنا هنبني مع بعض **pipeline حقيقية من الصفر لحد سيرفر لايف** باستخدام **GitHub Actions**.
-
-هنمسك application مبني بـ **Node.js** و **TypeScript** و **Express**، وهنعديه على كل المراحل اللي بتحصل في الشركات بجد:
-- Automated Linting و Typecheck و Tests و Matrix Builds على أكتر من نسخة Node.
-- هنعمل Caching عشان الـ pipeline تبقى سريعة.
-- هنقفل الـ `main` branch بـ Branch Protection، ونكسر test بالقصد عشان تشوف بعينك إزاي الـ CI بيوقف الغلطة قبل ما توصل للـ users.
-- بعدين هنعمل Docker image نضيفة ومحمية (multi-stage، مش root)، ونرفعها على **GHCR**.
-- هنعمل Security scanning بـ **Trivy** و **CodeQL** و **Dependabot**، وهنحكي عن غلطة security حقيقية حصلت عشان تفهم ليه الناس بتشدد على التفاصيل دي.
-- وبعدين نعمل **Deploy** لايف على سيرفر حقيقي عن طريق SSH، بـ **Staging** وبعدها **Approval** يدوي وبعدها **Production** شغال قدامك على المتصفح على بورت `26436`.
-- وأخيراً هنعمل **SemVer Releases** و **Discord Notifications** و **Rollback** يرجع النسخة القديمة في أقل من تلاتين ثانية، ونشوف لمحة على الـ **Reusable Workflows**.
-
-كل ده معمول مخصوص ليك كطالب أو fresh grad في مصر عشان لما تطلع من الكورس ده وتقعد في إنترفيو، متبقاش حافظ تعريفات — تبقى عملتها بإيدك وشايفها قدامك.
-
-يلا بينا نبدأ.
+يلا نبدأ من الصفر خالص.
 
 ---
 
-## [00:03 – 00:06] Slide 1 & Slide 2 — The Problem ("It Works on My Machine")
+## [00:03 – 00:07] Why CI/CD & Interview Classic (CI vs Delivery vs Deployment)
 
-`[SCREEN: docs/slides.html — Slide 1: Cover]`
+`[SCREEN: docs/slides.html — Slides 1 & 2]`
 
-ده اسم الكورس بتاعنا: **CI/CD with GitHub Actions** على **Sprout Up**. الـ stack زي ما قلنا: **Node.js + TypeScript + Express + Vitest + Docker**، والهدف النهائي إننا نرفع على سيرفر فعلي على بورت `26436`.
+تخيل معايا سيناريو بيحصل كتير في مشاريع التخرج: إنت وصاحبك شغالين على نفس المشروع. رفعت تعديل جديد بإيدك على السيرفر… وفجأة السايت وقع! أول جملة بتتقال: **"والله شغال على جهازي!"**
 
-`[SCREEN: docs/slides.html — Slide 2: "It works on my machine…"]`
-
-خلينا نرجع خطوة لورا قبل أي كود ونسأل سؤال مهم جداً: **ليه أصلاً اخترعوا الـ CI/CD؟**
-
-تخيل معايا سيناريو بيحصل في مشاريع التخرج وفي الشركات اللي لسه معندهاش automation.
-
-إنت وصاحبك شغالين على نفس المشروع. إنت كتبت feature، عملت لها `git push` على `main`، بس نسيت تشغل الـ tests. أو إنت عندك Node 22 على جهازك، والسيرفر لسه شغال بـ Node 20. أو رفعت الملفات بإيدك عن طريق FTP أو SSH على السيرفر… وفجأة السايت وقع!
-
-أول جملة بتتقال إيه؟ **"يا جماعة والله شغال على جهازي!"**
-
-والمشكلة الأكبر مش بس إنها وقعت. المشكلة:
-- مين راجع الكود قبل ما يدخل `main`؟
-- مين اتأكد إن الـ build نجح ومفيش TypeScript error؟
-- لو الكود ده بوّظ الـ production يوم الخميس بالليل، هترجع للنسخة اللي كانت شغالة الصبح إزاي؟ هتفتكر إنت غيرت أنهي ملفات على السيرفر؟
-
-الـ **CI/CD** جه يحل القصة دي كلها بطريقة منظمة ومملة — والممل في الـ deployment ده نعمة! إنت مش عايز إثارة وأكشن وإنت بترفع كود للعملاء. إنت عايز كل خطوة تبقى predictable ومتكررة بنفس النتيجة كل مرة.
-
-ببساطة:
-- كل **Pull Request** بيتفحص أوتوماتيك قبل ما يتعمله merge.
-- الكود المكسور ممنوع يدخل `main` أصلاً.
-- الـ app بيتحط في **Docker image** ثابتة (immutable) بتتبني مرة واحدة وتشتغل في أي مكان بنفس الشكل.
-- ولو حصل أي مصيبة، عندك زرار أو أمر **rollback** يرجعك لآخر نسخة سليمة في ثواني.
-
----
-
-## [00:06 – 00:10] Slide 3 — CI vs Continuous Delivery vs Continuous Deployment
+الـ **CI/CD** اتعمل عشان يمنع الكلام ده: بدل ما نعتمد على ذاكرتنا وإيدينا، بنخلي سيرفر أوتوماتيك يفحص الكود قبل ما يدخل `main`، ويجهزه ويرفعه بطريقة منظمة ومتكررة.
 
 `[SCREEN: docs/slides.html — Slide 3: CI vs Delivery vs Deployment]`
 
-ركز معايا في الـ slide دي تحديداً، عشان ده حرفياً من أكتر أسئلة الإنترفيو اللي بتتسأل لـ fresh graduates في backend و DevOps و full-stack.
+ركز في الـ slide دي عشان **أشهر سؤال إنترفيو لـ fresh grad**:
 
-كلمة **CI/CD** عبارة عن حاجتين — والتانية ليها معنيين:
+1. **CI — Continuous Integration**:
+   كل ما ترفع كود أو تفتح Pull Request، سكريبت أوتوماتيك يشغل: **lint** + **tests** + **build**. الهدف: تكتشف الغلطة بعد دقيقتين مش بعد أسبوعين!
 
-أول حاجة: **CI — Continuous Integration (التكامل المستمر)**.
-دي معناها إن المبرمجين بيدمجوا كودهم في الـ repository بشكل متكرر — يومياً أو كذا مرة في اليوم — ومع كل دمج (أو Pull Request)، في سكريبت أوتوماتيك بيشتغل يعمل check على الكود:
-- يشغل **lint** عشان التنسيق والأخطاء البسيطة.
-- يشغل **typecheck** يتأكد إن مفيش أخطاء Types.
-- يشغل **automated tests** يتأكد إن مفيش حاجة اتكسرت.
-- يعمل **build** يتأكد إن المشروع بيتجمع فعلاً.
+2. **Continuous Delivery**:
+   بعد ما الـ CI ينجح، النسخة بتتجهز وتنزل أوتوماتيك على **Staging** (نسخة للتجربة)، بس عشان تروح للـ **Production** وللعملاء… **في بني آدم بيدوس Approve**.
 
-الهدف من الـ **CI** إنك تكتشف الغلطة بدري — بعد دقيقتين من كتابتها — مش بعد أسبوعين يوم التسليم.
+3. **Continuous Deployment**:
+   زي Delivery بالظبط، بس **من غير زرار Approve** — لو كل الفحوصات خضراء، الكود بيطلع للعملاء أوتوماتيك فوراً!
 
-تاني حاجة: الـ **CD**، وهنا الناس بتلخبط بين مصطلحين مهمين أوي:
-
-1. **Continuous Delivery (التسليم المستمر)**:
-   الكود بتاعك بعد ما يعدي الـ CI والـ security scan، بيتجهز أوتوماتيك، ويتبني Docker image، وممكن يترفع أوتوماتيك على بيئة **Staging** (نسخة مطابقة للـ production عشان نجرب عليها). بس عشان يوصل للـ **Production** وللمستخدمين الحقيقيين… **في بني آدم بيدوس Approve**. يعني الكود دايماً جاهز للرفع (always deployable)، بس قرار الإطلاق الأخير في إيد إنسان أو team lead.
-
-2. **Continuous Deployment (النشر المستمر)**:
-   دي خطوة أبعد: **مفيش أي زرار approve يدوي**. لو الكود عدى كل الـ tests وكل الـ checks والـ staging smoke test بنجاح، بيترفع أوتوماتيك فوراً على الـ **Production**! وده الشركات الكبيرة اللي عندها test coverage عالية جداً و monitoring قوي بتستخدمه عشان تعمل عشرات أو مئات الـ deploys في اليوم.
-
-طب إحنا في كورس النهاردة هنبني أنهي واحدة؟
-هنبني **Continuous Delivery** بـ **Approval Gate** حقيقية جوه GitHub Environments، لإن ده الـ default الآمن والعملي لأغلب الشركات والـ startups خصوصاً وإنت بتبدأ. وكمان هوريك إزاي لو شيلت الـ approval ده تبقى قلبتها **Continuous Deployment**.
-
-لو اتسألت في إنترفيو: "إيه الفرق بين Continuous Delivery و Continuous Deployment؟"
-جاوب في سطر واحد واثق:
-"الاتنين بيأتمتوا كل حاجة من بعد الـ CI لحد تجهيز النسخة للرفع؛ الفرق الوحيد إن **Delivery** فيها manual approval gate قبل الـ production، بينما **Deployment** بتطلع على الـ production أوتوماتيك من غير تدخل بشري طالما كل الفحوصات خضراء."
-
-إجابة 10/10!
+إحنا النهاردة هنبني **Continuous Delivery** بزرار Approve حقيقي، لإن ده الأأمن والأكثر انتشاراً في الشركات.
 
 ---
 
-## [00:10 – 00:14] Slide 4 & Slide 5 — GitHub Actions Anatomy & Master Blueprint
+## [00:07 – 00:10] GitHub Actions in 4 Simple Words
 
 `[SCREEN: docs/slides.html — Slide 4: GitHub Actions Anatomy]`
 
-طب ليه اخترنا **GitHub Actions** تحديداً؟
-مش لإنها الوحيدة — في أدوات تانية ممتازة زي **GitLab CI** و **Jenkins** و **Azure DevOps** و **CircleCI**. لكن **GitHub Actions** موجودة أصلاً جوه نفس المكان اللي كودك فيه، ليها free tier محترمة جداً للـ public repos، وكل المفاهيم اللي هتتعلمها النهاردة هي بالظبط نفس المفاهيم في أي أداة تانية. اللي بيفهم GitHub Actions كويس، لو دخل شركة شغالة GitLab CI بيتأقلم في يومين.
+متشغلش بالك بأي مصطلحات تقيلة دلوقتي — في المرحلة دي إنت مش محتاج غير **4 كلمات** بس:
 
-خلينا نعرف الـ **6 كلمات الأساسية** في GitHub Actions، ومفيش غيرهم تقريباً:
+1. **Event (`on:`)**: الحدث اللي بيصحي الأوتوميشن (زي `push` أو `pull_request`).
+2. **Workflow**: ملف **YAML** جوه `.github/workflows/`.
+3. **Job & Runner**: مهمة بتشتغل على جهاز Linux نضيف تماماً في السحابة (`ubuntu-latest`)، وبعد ما تخلص الجهاز بيتمسح!
+4. **Steps**: الخطوات بالترتيب جوه الـ job — يا إما أمر shell (`run:`) يا إما خطوة جاهزة (`uses:`).
 
-1. **Event (`on:`)**: ده الحدث اللي بيصحي الأوتوميشن. ممكن يكون `push` على branch معين، أو `pull_request` اتفتح، أو `tag` جديد زي `v1.0.0`، أو `schedule` (زي cron job تشتغل كل أسبوع)، أو `workflow_dispatch` يعني زرار إنت تدوسه بإيدك تشغّل بيه الـ workflow.
+*(هنأجل أي حاجة تانية زي `cache` و `matrix` و `secrets` لحد اللحظة اللي هنحتاجها فيها فعلاً!)*
 
-2. **Workflow**: ده ملف **YAML** بيتحط في مكان ثابت جداً جوه مشروعك: `.github/workflows/`. أي ملف `.yml` أو `.yaml` هناك، GitHub بيقراه أوتوماتيك كـ workflow. تقدر تحط أكتر من ملف: واحد للـ CI، واحد للـ CD، واحد للـ Security، واحد للـ Releases، واحد للـ Rollback.
+---
 
-3. **Job & Runner**: جوه الـ workflow بيبقى في **Job** واحدة أو أكتر. كل Job بتشتغل على جهاز virtual machine نضيف تماماً اسمه **Runner** (زي `ubuntu-latest`). خلي بالك من معلومة مهمة جداً:
-   - الـ Jobs في العادي بتشتغل **parallel** (في نفس الوقت) على أجهزة مختلفة، ومش شايفين ملفات بعض إلا لو إنت نقلتها كـ artifact.
-   - ولو عايز Job تستنى Job تانية، بتستخدم كلمة `needs:`.
+## [00:10 – 00:16] 3 Quick Primers From Scratch (Git, YAML, Env & SSH)
 
-4. **Steps**: جوه كل Job في خطوات بتشتغل **بالترتيب** (sequential) على نفس الـ runner. الخطوة يا إما أمر shell عادي بتكتبه بـ `run:`، يا إما action جاهزة من المجتمع أو من GitHub نفسه بتستدعيها بـ `uses:`.
+`[SCREEN: docs/slides.html — Slide 5: Git & Pull Request Flow]`
 
-5. **Secrets & Vars**: عمرنا ما بنكتب باسورد ولا SSH key جوه ملف YAML أو جوه Git! الحاجات السرية بنحطها في **Secrets** (بتبقى مشفرة ومستحيل تبان في الـ logs)، والحاجات العادية اللي مش سرية زي رابط الـ app بنحطها في **Vars**.
+**1) Git & PR Flow (دقيقتين):**
+في الشركات محدش بيرفع على `main` مباشرة:
+- بتعمل **branch** جديد (`git checkout -b feat/my-fix`).
+- تعدل → `commit` → `push` على GitHub.
+- تفتح **Pull Request (PR)**.
+- الـ **CI** يشتغل ويفحص الكود.
+- أول ما يبقى أخضر، بندوس **Squash and merge** فيدخل `main`.
+- وللإصدارات الرسمية بنحط **`git tag v1.0.0`**.
 
-6. **Concurrency**: دي أداة ذكية بتخليك تقول لـ GitHub: "لو المبرمج عمل 3 pushes ورا بعض على نفس الـ PR، وقف القديم وسيب آخر واحد بس يشتغل" — بس في الـ **Deploy**، العكس! بنقول `cancel-in-progress: false` عشان عمرك ما تقطع deploy في نصها!
+`[SCREEN: docs/slides.html — Slide 6: YAML Basics]`
 
-`[SCREEN: docs/slides.html — Slide 5: Master Architecture]`
+**2) YAML Basics (دقيقتين):**
+ملفات GitHub Actions مش كود برمجة — دي إعدادات بسيطة بـ **4 قواعد**:
+- **Key / Value**: مسافة بعد النقطتين (`name: CI`).
+- **Indentation**: دايماً **مسافتين (2 spaces)** — **ممنوع Tabs!**
+- **Lists**: أي قائمة بتبدأ بـ `- `.
+- **Multiline**: علامة `|` لما تحب تكتب أكتر من سطر أوامر.
+- *(تريك صغيرة: حط أرقام الإصدارات بين quotes زي `"22"` أو `"3.10"` عشان متتقرأش غلط!)*
 
-دي بقى خريطة الساعتين كلهم. احفظ الصورة دي في دماغك عشان كل ما نخلص جزء هنرجع نبص إحنا وصلنا فين:
-1. كود بيتعمله **PR / Push**.
-2. يدخل **CI Checks**: lint، typecheck، matrix tests على Node 20 و 22، build.
-3. بعد ما يعدي ويدخل `main`: نبني **Docker image**، نفحصها بـ **Trivy**، ونرفعها على **GHCR**.
-4. تنزل أوتوماتيك على **Staging** لايف على بورت **`28816`** (`http://nl-ams05.altare.global:28816`) ويتعملها healthcheck.
-5. تقف عند **Approval Gate** في GitHub Environments.
-6. أول ما توافق، تنزل على **Production** لايف على بورت **`26436`** (`http://nl-ams05.altare.global:26436`)، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
-7. وعلى الجنب في **CodeQL** و **Dependabot** و **Discord Notifications** و **SemVer Releases** و **Reusable Workflows**.
+`[SCREEN: docs/slides.html — Slide 7: Environment Variables & SSH Keys]`
 
-يلا بقى نقفل الـ slides ونفتح VS Code نشوف الكود اللي هنشتغل عليه!
+**3) Environment Variables و SSH (دقيقتين):**
+- **Environment Variables** (زي `PORT` و `APP_ENV`): بتخلي **نفس الكود** يشتغل محلياً وعلى staging وعلى production من غير ما تعدله. وملف `.env` عمره ما يدخل Git!
+- **SSH Keys** — افتكرها بـ **القفل والمفتاح**:
+  - **Public Key (`.pub`)** = **القفل** اللي بنحطه على السيرفر.
+  - **Private Key** = **المفتاح** اللي بنحطه متشفر في GitHub Secrets وممنوع يبان لأي حد!
+
+`[SCREEN: docs/slides.html — Slide 8: Master Architecture]`
+
+دي الخريطة الكاملة اللي هنوصلها في آخر الساعتين — **بس إحنا هنبنيها حتة حتة من أسهل خطوة خالص!** يلا نفتح VS Code.
 
 
 ---
 
-# Chapter 2 — Demo App Tour & First Workflow (`00:14 – 00:30`)
+# Chapter 2 — Demo App Tour & Hello Runner (`00:16 – 00:30`)
 
-**Duration**: ~16 minutes  
+**Duration**: ~14 minutes  
+**Goal**: Run the demo app locally, then write your very first 17-line GitHub Actions workflow **from a blank file** and watch it turn green live!  
 **Assets**: VS Code + Terminal + Browser (`localhost:3000`) + GitHub Actions tab
 
 ---
 
-## [00:14 – 00:21] Touring the Sprout Up Demo App
+## [00:16 – 00:22] Quick Tour of Our Demo App
 
-`[SCREEN: VS Code — Explorer sidebar open on cicd_course]`
+`[SCREEN: VS Code — package.json & src/app.ts]`
 
-بصوا يا شباب، قبل ما نكتب أي YAML، قاعدة ذهبية في هندسة البرمجيات: **لازم تفهم الـ app اللي إنت بتعمله CI/CD الأول.** ماينفعش تأتمت حاجة إنت مش عارف بتشتغل وبتتعمل build و test إزاي.
+قبل ما نكتب أي automation، لازم نفهم الـ app بتاعنا في 5 دقايق.
+عندنا مشروع صغير ولذيذ اسمه **`sprout-up-cicd-demo`** مبني بـ **Node.js + TypeScript + Express**.
 
-إحنا بنينا app خفيف ولذيذ اسمه **`sprout-up-cicd-demo`**. فكرته إنه Mini Course Catalog لـ **Sprout Up** — يعني API بـ **Express + TypeScript** معاها صفحة dashboard بسيطة عشان لما نرفع على السيرفر ونفتح بورت `26436` نشوف النتيجة بعنينا مش مجرد شاشة سوداء.
+بص على الـ `scripts` في `package.json` — دي الأوامر اللي الـ CI هينادي عليها بالحرف:
+- `dev`: بتشغل السيرفر على جهازك بـ `tsx watch`.
+- `lint`: بتشغل **ESLint** تصطاد الأخطاء البسيطة.
+- `typecheck`: `tsc --noEmit` بتتأكد إن مفيش أخطاء Types.
+- `test`: بتشغل **Vitest** مرة واحدة (`vitest run` — خلي بالك: في الـ CI مش بنشغل watch mode عشان ميعلقش السيرفر!).
+- `build`: بتطلع الكود النهائي جوه فولدر `dist/`.
 
-خلينا نبص على `package.json` الأول.
+وجوه `src/app.ts` عندنا:
+- `GET /`: صفحة Sprout Up بسيطة بتعرض حالة السيرفر والنسخة والكورسات.
+- `GET /health`: بترجع `{ status: 'ok', version, commit, environment }` — دي أهم endpoint عشان نتأكد بيها إن السيرفر صاحي بعد أي deploy.
+- `GET /api/courses` و `POST /api/courses`: API صغيرة معاها unit tests في `tests/validation.test.ts` و integration tests في `tests/app.test.ts`.
 
-`[SCREEN: VS Code — package.json]`
-
-شوفوا الـ `scripts` دي عشان دي اللي الـ CI بتاعنا هينادي عليها بالحرف:
-- `dev`: بتشغل السيرفر في وضع التطوير بـ `tsx watch src/server.ts`.
-- `build`: بتعمل compile للـ TypeScript وتطلع الناتج في فولدر `dist/` باستخدام `tsconfig.build.json`.
-- `start`: بتشغل النسخة النهائية بـ `node dist/server.js`.
-- `typecheck`: `tsc --noEmit` — بتفحص الـ types من غير ما تطلع ملفات.
-- `lint`: بتشغل **ESLint** على `src` و `tests`.
-- `test`: بتشغل **Vitest** مرة واحدة (`vitest run`). خلي بالك: في الـ CI لازم تستخدم `vitest run` مش `vitest` العادي، عشان العادي بيقعد في watch mode ويعلق الـ runner للأبد!
-- `test:coverage`: بتطلع تقرير الـ coverage.
-
-`[SCREEN: VS Code — src/config.ts & src/app.ts & src/server.ts]`
-
-نبص سريعاً على هيكل الكود جوه `src/`:
-- `src/config.ts`: بتقرا الـ environment variables زي `PORT` و `APP_ENV` و `APP_VERSION` و `GIT_SHA`. ليه ده مهم؟ عشان كل ما نرفع نسخة جديدة، الصفحة تقدر تقولنا: "أنا شغالة على `production`، نسخة `v1.1.0`، من commit رقم كذا."
-- `src/app.ts`: بنفصل فيها الـ `createApp()` factory عن `app.listen()`. الحتة دي حركة نظيفة جداً عشان لما نيجي نعمل integration tests بـ **Supertest**، نقدر نختبر الـ API من غير ما نفتح port فعلي على الجهاز!
-- جوه `src/app.ts` هتلاقي أربع حاجات أساسية:
-  - `GET /health`: دي أهم endpoint في أي مشروع رايح production. بترجع `{ status: 'ok', version, commit, environment, uptimeSeconds }`. دي اللي Docker والـ CD script هيستخدموها عشان يتأكدوا إن الـ container صاحي وتمام.
-  - `GET /api/version`: بترجع معلومات النسخة.
-  - `GET /api/courses` و `GET /api/courses/:id` و `POST /api/courses`: catalog الكورسات بتاعتنا وفيه validation نظيف في `src/utils/validation.ts`.
-  - و `express.static(publicDir)` بتعرض `public/index.html`.
-- `src/server.ts`: فيها **graceful shutdown** بتستمع لـ `SIGTERM` و `SIGINT`. ليه دي تهمنا في Docker و CI/CD؟ عشان لما الـ container يتبدل وقت الـ deploy، يقفل الـ connections بنضافة بدل ما يتقتل فجأة ويقطع request شغال.
-
-`[SCREEN: VS Code — tests/validation.test.ts & tests/app.test.ts]`
-
-وفي `tests/` عندنا نوعين من الاختبارات:
-- **Unit Tests** في `validation.test.ts`: بتختبر `slugifyTitle` و `validateCreateCourse` كـ pure functions.
-- **Integration Tests** في `app.test.ts`: بتبعت HTTP requests حقيقية للـ Express app بـ Supertest على `/health` و `/api/courses` وتتحقق من الـ status codes والـ JSON.
-
-يلا نشغل الـ app محلياً الأول عشان نطمن إنه شغال!
-
-`[SCREEN: VS Code Integrated Terminal]`
+يلا نجربهم محلياً الأول:
 
 `[COMMAND]`
-```powershell
+```bash
 npm ci
 npm run check
-```
-
-`[PAUSE: 5s — wait for lint, typecheck, tests, and build to pass]`
-
-ممتاز! كل حاجة خضراء. دلوقتي نشغل السيرفر ونفتح المتصفح على `http://localhost:3000`.
-
-`[COMMAND]`
-```powershell
 npm run dev
 ```
 
 `[SCREEN: Browser — http://localhost:3000]`
 
-بص الجمال! صفحة Sprout Up البسيطة دي بتعرضلك:
-- الـ Environment: `LOCAL`
-- الـ Version: `1.0.0-dev`
-- الـ Git SHA: `local`
-- الـ Status badge: `✓ Healthy & Ready`
-- الكورسات مع بحث وفلترة، وفورم تجرب بيها `POST /api/courses`.
-
-تخيل بقى لما الصفحة دي تبقى شغالة على سيرفر لايف على بورت `26436` وتقولك `PRODUCTION` ورقم النسخة `v1.0.0` والـ SHA الحقيقي بتاع الـ commit! نرجع للـ terminal ونوقف السيرفر بـ `Ctrl+C`.
+جميل أوي — السيرفر شغال وبيقول `LOCAL` و `1.0.0-dev` و `✓ Healthy & Ready`. نوقفه بـ `Ctrl+C`.
 
 ---
 
-## [00:21 – 00:30] Pushing Our First Workflow (`01-hello-workflow.yml`)
+## [00:22 – 00:30] Your First Workflow — Written Live From a Blank File!
 
-`[SCREEN: VS Code — Explorer & .github/workflows/]`
+`[CAMERA]`
 
-ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تقدروا تتبعوا بسهولة من غير ما تتوهوا.
+دلوقتي بقى إحنا على أسهل درجة في السلم: **هنكتب workflow صغيرة خالص من الصفر مفيهاش غير أمر `echo`!** الهدف إنك تشوف بعينك إن GitHub Actions مفيهاش أي سحر.
 
-يلا نعمل أول workflow لينا من الصفر بإيدينا.
-أي GitHub Actions workflow لازم تتحط في المسار ده بالظبط:
-`.github/workflows/`
+`[SCREEN: VS Code Terminal]`
 
-هسمي الملف `hello.yml`. (خدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
+عشان `main` محمية (هنشوف إزاي في Chapter 4)، هنفتح branch تجريبية صغيرة:
 
-`[SCREEN: VS Code — create/copy .github/workflows/hello.yml from .github-step-by-step/01-hello-workflow.yml]`
+`[COMMAND]`
+```bash
+git checkout -b demo/01-hello-workflow
+```
 
-تعالوا نقرأ الملف سطر سطر:
+`[SCREEN: VS Code — create a brand-new empty file .github/workflows/hello.yml]`
+
+نكتب السطور دي بالراحة (مسافتين indentation، مفيش Tabs!):
 
 ```yaml
 name: Hello Sprout Up
 
 on:
   push:
+    branches: [main, "demo/**"]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -258,61 +190,74 @@ jobs:
           echo "Commit: ${GITHUB_SHA}"
 ```
 
-ركز في كل سطر:
-- **`name: Hello Sprout Up`**: ده الاسم اللي هيبان جوه تاب Actions على GitHub.
-- **`on:`**: إمتى يشتغل؟
-  - `push` على `branches: [main]` — أي push تروح لـ `main`.
-  - `workflow_dispatch:` — دي بتظهرلك زرار **Run workflow** جوه GitHub عشان تقدر تشغله يدوي وقت ما تحب.
-- **`jobs:`**: جواها job اسمها `greet` (ده الـ ID البرمجي بتاعها)، والـ display name بتاعها `Say Hello`.
-- **`runs-on: ubuntu-latest`**: GitHub بيجيبلك جهاز Linux نضيف تماماً في السحابة، يشغل عليه خطواتك، وبعد ما يخلص يمسحه خالص! يعني كل run بتبدأ على بياض — مفيش حاجة من تشغيل قديم بتأثر على الجديد.
-- **`steps:`**: فيها خطوة واحدة بتستخدم `run: |` (علامة الـ pipe دي عشان نكتب أكتر من سطر bash).
-- وشوف المتغيرات اللي بتبدأ بـ `GITHUB_`: زي `GITHUB_REF_NAME` و `GITHUB_SHA` — دي **default environment variables** GitHub بيحطها لك أوتوماتيك في كل run!
+نقرأها سوا في 30 ثانية:
+- `name`: اسم الـ workflow في تاب Actions.
+- `on: push: branches: [main, "demo/**"]`: يشتغل أول ما نعمل push على `main` أو أي branch بتبدأ بـ `demo/`!
+- `workflow_dispatch`: بيظهرلك زرار تشغلها بيه يدوي.
+- `jobs: greet: runs-on: ubuntu-latest`: GitHub بيقوملك جهاز Linux فاضي، يشغل `steps`، وبعدين يمسحه!
+- `GITHUB_REF_NAME` و `GITHUB_SHA`: متغيرات GitHub جاهزة ليك أوتوماتيك.
 
-يلا نعمل commit و push ونشوف السحر بيحصل.
+يلا نرفعها ونتفرج:
 
 `[COMMAND]`
-```powershell
+```bash
 git add .github/workflows/hello.yml
-git commit -m "ci: add first hello workflow"
-git push origin main
+git commit -m "demo: add first hello workflow from scratch"
+git push -u origin demo/01-hello-workflow
 ```
 
-`[SCREEN: Browser — GitHub repo -> Actions tab]`
+`[SCREEN: Browser — GitHub Actions tab -> Hello Sprout Up -> Say Hello]`
 
-`[PAUSE: 5s — click into the running/completed workflow run]`
+`[PAUSE: 8s — open the green step log]`
 
-بصوا! أول ما عملنا `push`، الـ workflow اشتغل لوحده في ثواني.
-نضغط على `Hello Sprout Up` ← بعدين `Say Hello` ← بعدين نفتح step `Print greeting and runner info`.
+بص قدامك:
+- `Ahlan ya handasa from Sprout Up CI!`
+- `OS: Linux x86_64`
+- `Branch: demo/01-hello-workflow`
+- والـ `Commit` بتاعك بالظبط!
 
-أهيه قدامنا:
-`Ahlan ya handasa from Sprout Up CI!`
-`OS: Linux x86_64`
-`Branch: main`
-ورقم الـ `Commit` بتاعنا بالظبط!
+**دي كل فكرة GitHub Actions حرفياً!** ملف YAML بيشغّل أوامر على جهاز Linux نضيف في السحابة.
 
-ألف مبروك — إنت كده شغلت أول GitHub Actions workflow في حياتك على runner فعلي في السحابة.
+نرجع على `main`:
+`[COMMAND]`
+```bash
+git checkout main
+```
 
-بس طبعاً في الشغل الحقيقي، مش هنقول للـ runner يطبع "أهلاً يا هندسة". إحنا عايزينه يمسك الكود بتاعنا، ينزله عنده، يثبت الـ packages، يشغل ESLint و TypeScript و Vitest و Build.
+*(ونفس الملف محفوظ لكم في `.github-step-by-step/01-hello-workflow.yml`.)*
 
-وده اللي هنبنيه حالاً في الـ Chapter الجاي!
+في Chapter 3، هناخد **خطوة واحدة صغيرة بس** فوق ده: بدل ما نطبع `echo`، هنخلي الـ runner ينزل الكود بتاعنا ويشغل `lint` و `test` و `build`!
 
-
----
-
-# Chapter 3 — Real CI Pipeline, Caching & Matrix (`00:30 – 00:50`)
-
-**Duration**: ~20 minutes  
-**Assets**: VS Code (`02-ci-lint-typecheck-test.yml` -> `ci.yml`) + GitHub Actions tab + `docs/slides.html` (Slide 6)
 
 ---
 
-## [00:30 – 00:37] Step 02 — Your First Real CI Pipeline
+# Chapter 3 — Baby CI: Just One Simple Job (`00:30 – 00:42`)
 
-`[SCREEN: VS Code — remove/disable hello.yml, create .github/workflows/ci.yml from .github-step-by-step/02-ci-lint-typecheck-test.yml]`
+**Duration**: ~12 minutes  
+**Goal**: Add only **4 new lines** of concept (`uses: actions/checkout`, `uses: actions/setup-node`, `npm ci`, `permissions: contents: read`) in **one single linear job** — no matrix, no caching, no parallel DAG yet!  
+**Assets**: VS Code (`.github-step-by-step/02-ci-lint-typecheck-test.yml`)
 
-أول حاجة هنمسح `hello.yml` عشان تاب الـ Actions يفضل نضيف، ونعمل ملف جديد اسمه `.github/workflows/ci.yml`.
+---
 
-تعالوا نبدأ بالنسخة البسيطة الأول (`02-ci-lint-typecheck-test.yml`) عشان نفهم الفكرة، وبعدين نحسنها خطوة بخطوة زي ما بيحصل في الواقع.
+## [00:30 – 00:34] Remember: The Runner Starts Completely Empty!
+
+`[CAMERA]`
+
+سؤال منطقي جداً: إحنا في `hello.yml` طبعنا `echo` بس. لو عايزين دلوقتي نشغل `npm test` على الـ runner… **هل الكود بتاعنا أصلاً موجود على الجهاز ده؟**
+
+**لأ!** الجهاز اللي GitHub بيدهولك فاضي تماماً — ولا فيه كودك، ولا حتى متثبت عليه النسخة اللي إنت عايزها من Node.js!
+
+فعشان نخليه يفحص مشروعنا، هنحتاج بس **حاجتين جاهزين** بنناديهم بكلمة **`uses:`** (بدل ما نكتب أوامر تثبيت بإيدينا):
+1. **`actions/checkout@v7`**: بتعمل `git clone` لكودك جوه الـ runner.
+2. **`actions/setup-node@v7`**: بتثبت Node.js 22 على الـ runner.
+
+---
+
+## [00:34 – 00:42] Reading `02-ci-lint-typecheck-test.yml` Line by Line
+
+`[SCREEN: VS Code — open .github-step-by-step/02-ci-lint-typecheck-test.yml]`
+
+بص قد إيه الملف لسه صغير، نضيف، وبيتقرأ في 20 ثانية:
 
 ```yaml
 name: CI
@@ -325,792 +270,539 @@ on:
 
 permissions:
   contents: read
+
+jobs:
+  verify:
+    name: Verify App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
 ```
 
-قف هنا ثانية! لاحظ حاجتين:
-1. ضفنا **`pull_request: branches: [main]`** جنب `push`. ليه؟ عشان أي حد في الفريق يفتح PR عشان يدخل كود جديد على `main`، الـ CI يشتغل **قبل الـ merge** مش بعد ما المصيبة تحصل!
-2. ضفنا **`permissions: contents: read`**. ده مبدأ اسمه **Least Privilege** (أقل صلاحية ممكنة). بدل ما نسيب الـ token الافتراضي بتاع GitHub مفتوح بصلاحيات كتابة مش محتاجينها، بنقوله: "الـ CI ده بيقرأ الكود بس، مش من حقه يعدل أو يرفع أي حاجة."
+وقف عند **3 نقط فقط** في الملف ده — ومفيش غيرهم دلوقتي:
 
-نكمل قراءة الـ steps جوه job `verify`:
-- **`uses: actions/checkout@v7`**: خلي بالك يا شباب من المعلومة دي — الـ runner جهاز نضيف، يعني الكود بتاعك **مش موجود جواه** لحد ما تنادي على `actions/checkout` عشان تعمله clone! ولاحظ إننا بنستخدم أحدث major tag مستقر **`@v7`**.
-- **`uses: actions/setup-node@v7`** مع `node-version: "22"`: بتثبت Node 22 بالظبط على الـ runner.
-- **`run: npm ci`**: وقف هنا لحظة — ليه كتبنا `npm ci` مش `npm install`؟
-  **سؤال إنترفيو مشهور جداً!**
-  - `npm install` ممكن تغير إصدارات الـ packages حسب الـ `^` في `package.json` وممكن تعدل `package-lock.json`!
-  - `npm ci` (Clean Install) بتمسح `node_modules` وتنزل **بالحرف** اللي مكتوب في `package-lock.json`، ولو لقيت أي فرق بينه وبين `package.json` تفشل فوراً، وكمان أسرع في الـ CI. يعني دايماً في الـ CI/CD: **`npm ci` مش `npm install`!**
-- وبعدها بالترتيب: `npm run lint` ← `npm run typecheck` ← `npm test` ← `npm run build`.
+1. **ضفنا `pull_request: branches: [main]`**: عشان أي حد يفتح PR، الفحص يشتغل **قبل** ما الكود يدخل `main`!
+2. **ضفنا `permissions: contents: read`**: بنقول لـ GitHub "الـ CI ده بيقرأ الكود بس، مش محتاج صلاحية يكتب أو يعدل أي حاجة."
+3. **استخدمنا `npm ci` مش `npm install`** — *(أشهر سؤال إنترفيو!)*:
+   - `npm install` ممكن تحدث إصدارات وتغير `package-lock.json`.
+   - `npm ci` (Clean Install) بتمسح `node_modules` وتنزل **بالحرف** اللي مكتوب في `package-lock.json`، وأسرع وأضمن في الـ CI.
 
-يلا نعمل push ونشوف أول تشغيل بياخد قد إيه.
+`[CAMERA]`
 
-`[COMMAND]`
-```powershell
-git rm .github/workflows/hello.yml
-git add .github/workflows/ci.yml
-git commit -m "ci: add basic lint, typecheck, test, and build workflow"
-git push origin main
-```
+قف لحظة واحتفل بالملف ده!
+**الـ 35 سطر دول لوحدهم يغطوا حوالي 70% من احتياجات أي مشروع Junior أو Startup!**
+لو وقفت هنا وربطته بـ `main`، مشروعك بقى محمي أكتر من نص مشاريع التخرج اللي في السوق.
 
-`[SCREEN: Browser — GitHub Actions tab]`
+بس قبل ما نصعّبه أو نحسنه بأي حاجة تانية… تعالوا الأول **نجربه بإيدينا ونكسر test بالقصد** عشان تشوف وهو بينقذك لايف!
 
-`[PAUSE: 10s — watch the job run and point out the total duration and npm ci duration]`
-
-تمام، اشتغلت وبقت خضراء! بس بص كده على شوية مشاكل لو سبنا الملف بالمنظر ده في شركة كبيرة:
-1. كل حاجة شغالة **ورا بعض** في job واحدة (sequential) — مع إن الـ lint والـ tests ملهمش علاقة ببعض وممكن يشتغلوا **parallel**!
-2. كل مرة `npm ci` بينزل كل الـ packages من الإنترنت من الصفر! لو مشروعك فيه 800MB packages، هتقعد تستنى دقيقتين كل push.
-3. إحنا بنختبر على Node 22 بس. طب لو زميلك في الفريق لسه شغال على Node 20 LTS أو الـ production Node 20؟
-4. لو فتحت PR وعملت 4 commits ورا بعض في دقيقتين، GitHub هيشغل 4 runs كاملين ويضيعلك وقت و minutes!
 
 ---
 
-## [00:37 – 00:44] Upgrading to Parallel Jobs, npm Cache & Concurrency
+# Chapter 4 — Branch Protection & Breaking a Test on Purpose (`00:42 – 00:54`)
 
-`[SCREEN: docs/slides.html — Slide 6: Caching, Parallel Jobs & Matrix Strategy]`
+**Duration**: ~12 minutes  
+**Goal**: Turn on `Protect main` and watch a real red PR block the **Merge** button, read the Vitest error log, fix it, and merge cleanly — *while CI is still easy to read!*  
+**Assets**: GitHub Settings (Rulesets) + VS Code (`tests/validation.test.ts`) + Pull Requests tab
 
-تعالوا نحل الأربع مشاكل دول دلوقتي في `.github/workflows/ci.yml` النهائي بتاعنا!
+---
 
-`[SCREEN: VS Code — replace .github/workflows/ci.yml with the full repo version]`
+## [00:42 – 00:46] Locking `main` With Branch Protection
 
-بص على الفرق — أول حاجة زودناها فوق:
+`[SCREEN: Browser — GitHub Settings -> Rules -> Rulesets -> Protect main]`
 
-```yaml
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+الـ CI من غير **Branch Protection** زي إشارة مرور من غير مخالفة! لو المبرمج شاف علامة `✗` حمراء وبرضه قدر يدوس **Merge** على `main`، يبقى معملناش حماية.
+
+إحنا فعّلنا Ruleset اسمها **`Protect main`** (`Active`) على الـ default branch (`main`):
+- **Require a pull request before merging** *(خلينا Required approvals على `0` عشان التسجيل الفردي؛ في الشركات بتكون `1` أو `2`!)*
+- **Require status checks to pass** → اخترنا الـ checks بتاعت `ci.yml` وفعّلنا **Require branches to be up to date before merging**.
+- **Block force pushes** + **Restrict deletions**.
+
+*(ملاحظة مهمة: لازم الـ workflow تشتغل مرة واحدة الأول عشان أسماء الـ checks تظهرلك في البحث!)*
+
+---
+
+## [00:46 – 00:51] Live Demo — Breaking One Test on Purpose!
+
+`[SCREEN: VS Code Terminal & tests/validation.test.ts]`
+
+دلوقتي أمتع لحظة في الجزء الأول: **هنبوظ test بإيدينا** عشان نشوف الـ CI بتمسكنا إزاي!
+
+`[COMMAND]`
+```bash
+git checkout -b feat/broken-test
 ```
 
-يعني إيه الكلام ده؟
-كل PR أو branch ليه `group` باسمه (`github.ref`). لو عملت push جديد وإنت لسه في push قديم شغال على نفس الـ PR، GitHub يعمل **cancel** للقديم أوتوماتيك ويسيب الجديد بس يخلص! وفرنا وقت وفلوس وموارد.
+نفتح `tests/validation.test.ts`، وفي أول test بتاع `slugifyTitle` نغيّر النتيجة المتوقعة لـ **`'ci-cd-WRONG'`**.
 
-*(وقفة تحذير صغيرة: هنعمل العكس في الـ **CD** بعدين — هناك هنخلي `cancel-in-progress: false` لإننا مش عايزين deploy يتقطع في النص!)*
+`[COMMAND]`
+```bash
+git add tests/validation.test.ts
+git commit -m "test: intentionally break slugify assertion for CI demo"
+git push -u origin feat/broken-test
+```
 
-تاني حاجة: ضفنا **`timeout-minutes: 5`** على كل job. دي حركة احترافية جداً: لو يوم ما حصل bug أو أمر علّق في الـ CI، بدل ما GitHub يسيب الـ runner شغال 6 ساعات (الـ default!) وياكل الـ quota بتاعتك، بعد 5 دقايق يوقفه ويقولك في مشكلة.
+`[SCREEN: Browser — GitHub -> Pull Requests -> Create pull request]`
 
-تالت حاجة: **Caching**!
-بص السطر السحري ده جوه `actions/setup-node@v7`:
+نفتح PR رايحة على `main` *(خد بالك من الـ checklist اللي ظهرت لوحدها — جاية من `.github/pull_request_template.md`!)* وندوس **Create pull request**.
 
+`[PAUSE: 10s — wait for red X to appear and Merge button to lock]`
+
+**بص قدامك!**
+- علامة `✗` حمراء!
+- وزرار **Merge pull request** **مقفول تماماً!**
+
+*(إزاي تقرأ الـ error log زي مهندس شاطر؟ متعملش scroll عشوائي!)*
+اضغط **Details** جنب الفشل ← افتح أول خطوة حمراء ← **Vitest** بيقولك بالحرف:
+- `Expected: "ci-cd-WRONG"`
+- `Received: "ci-cd-with-github-actions"`
+- في `tests/validation.test.ts:6`.
+
+---
+
+## [00:51 – 00:54] Fixing & Merging Safely
+
+`[SCREEN: VS Code — restore tests/validation.test.ts]`
+
+نرجع السطر 6 لـ `'ci-cd-with-github-actions'` ونعمل push على **نفس الـ branch** (مش بنقفل الـ PR!):
+
+`[COMMAND]`
+```bash
+git add tests/validation.test.ts
+git commit -m "fix: restore expected slugifyTitle assertion"
+git push
+```
+
+`[PAUSE: 10s — watch checks turn green and Merge unlock]`
+
+كل حاجة قلبت **أخضر** وزرار **Squash and merge** فتح! ندمج ← نمسح الـ branch ← نرجع على `main`:
+
+`[COMMAND]`
+```bash
+git checkout main
+git pull
+```
+
+**دلوقتي إنت شوفت الـ CI الحقيقية بتحميك بإيدك!**
+في Chapter 5 بقى، هنسأل سؤال طبيعي جداً: *"إيه اللي هيضايقنا لما 10 مبرمجين يشتغلوا على الـ CI البسيطة دي كل يوم؟"* — ونصلح كل مشكلة **بميزة واحدة صغيرة في المرة!**
+
+
+---
+
+# Chapter 5 — Upgrade CI: One Pain → One Fix (`00:54 – 01:08`)
+
+**Duration**: ~14 minutes  
+**Goal**: Turn the simple 1-job CI (`02`) into our production CI (`ci.yml`) by solving **5 real pains one at a time** — zero overwhelm!  
+**Assets**: `docs/slides.html` (Slide 9) + VS Code (`03-ci-caching-and-matrix.yml` → `.github/workflows/ci.yml`) + GitHub Actions tab
+
+---
+
+## [00:54 – 01:06] Solving 5 Real Pains, One Line at a Time
+
+`[SCREEN: docs/slides.html — Slide 9: Caching, Parallel Jobs & Matrix Strategy]`
+
+`[SCREEN: VS Code — compare 02-ci-lint-typecheck-test.yml side by side with .github/workflows/ci.yml]`
+
+تخيل دلوقتي إن مشروعك كبر وبقى شغال عليه 10 مبرمجين. النسخة البسيطة (`02`) لسه شغالة تمام — **بس هتظهرلك 5 مضايقات.** تعالوا نحل واحدة واحدة!
+
+### Pain #1: "كل مرة `npm ci` بينزل كل الـ packages من الإنترنت!"
+**Fix (سطر واحد!):** **`cache: npm`** جوه `actions/setup-node@v7`:
 ```yaml
 - uses: actions/setup-node@v7
   with:
     node-version: "22"
     cache: npm
 ```
+GitHub بيحفظ `~/.npm` مربوطة بـ `package-lock.json`. أول run تبقى **cache miss**، وأي run بعدها تبقى **cache hit** وتخلص أسرع بكتير!
 
-سطر واحد بس (`cache: npm`)! ده بيخلي GitHub Actions تحفظ `~/.npm` cache وتربطها بـ hash ملف `package-lock.json`.
-أول run بتعمل **cache miss** وتحفظ الـ cache. تاني run (طالما ماغيرتش الـ lockfile) بتعمل **cache hit** وتنزل من سرعة سحابة GitHub الداخلية بدل ما تسحب من registry npm بره.
-
-رابع حاجة: **فصلنا الـ Jobs** عشان تشتغل **Parallel**:
-- `lint-and-typecheck`
-- `test-matrix`
-- `dependency-audit` (`npm audit --omit=dev --audit-level=high` — بيفحص الـ production dependencies لو فيها ثغرات High أو Critical!)
-- `build` — بص السطر ده جواها:
-  ```yaml
-  needs: [lint-and-typecheck, test-matrix]
-  ```
-  يعني `build` **مش هتشتغل** غير لما الـ lint والـ typecheck والـ tests كلهم ينجحوا! ده بيسموه **DAG** (Directed Acyclic Graph) — بالظبط زي ما درست في مادة Data Structures و Algorithms في الكلية، بس المرة دي بتاخد عليها مرتب!
-
----
-
-## [00:44 – 00:50] Matrix Builds & Artifacts
-
-`[SCREEN: VS Code — highlight test-matrix job in .github/workflows/ci.yml]`
-
-بص على الـ `test-matrix`:
-
+### Pain #2: "ليه نستنى `lint` يخلص عشان `test` يبدأ؟!"
+**Fix:** نقسم الـ job الواحدة لـ **jobs مستقلة** (`lint-and-typecheck`, `test-matrix`) فتشتغل **parallel في نفس الوقت**!
+ونخلي `build` تستناهم بكلمة **`needs:`**:
 ```yaml
-  test-matrix:
-    name: Test (Node ${{ matrix.node-version }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  build:
+    needs: [lint-and-typecheck, test-matrix]
+```
+كده `build` متشتغلش وتضيع وقت لو `lint` أو `test` فشل أصلاً!
+
+### Pain #3: "زميلي شغال Node 20 والسيرفر Node 22!"
+**Fix:** **`matrix:`**:
+```yaml
     strategy:
       fail-fast: false
       matrix:
         node-version: ["20", "22"]
 ```
+GitHub يشغّل نسختين في نفس الوقت — واحدة Node 20 وواحدة Node 22! وخلي **`fail-fast: false`** عشان لو واحدة فشلت، التانية تكمل وتشوف النتيجتين بدل ما تخبي عليك!
 
-إيه اللي بيحصل هنا؟
-GitHub بيشغّل **اتنين runners في نفس الوقت**: واحد عليه Node **20** والتاني عليه Node **22**، وبيشغل نفس الـ tests على الاتنين!
-
-وخلي بالك من **`fail-fast: false`** — دي مهمة جداً:
-- الـ default في GitHub هو `fail-fast: true`، يعني لو Node 20 فشل يقوم موقف Node 22 فوراً.
-- لما تخليها `false`، إنت بتشوف **كل** النتايج — فتعرف هل المشكلة في Node 20 بس ولا في النسختين! ده بيوفر عليك لف ودوران كتير.
-
-وبعد ما الـ tests تخلص، بص على خطوة الـ **Artifact**:
-
+### Pain #4: "عملت 3 pushes ورا بعض وضيّعت دقايق في runs قديمة!"
+**Fix:** **`concurrency:`**:
 ```yaml
-      - name: Upload coverage report artifact
-        if: matrix.node-version == '22'
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-report-node-${{ matrix.node-version }}
-          path: coverage/
-          retention-days: 7
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 ```
+أي push جديدة على نفس الـ PR تلغي الـ run القديمة وتسيب الأخيرة بس! *(وخلي بالك: لما نروح للـ **Deploy** في Chapter 8، هنعكسها ونخليها `false` عشان ممنوع نقطع deploy في النص!)*
 
-الـ **Artifact** عبارة عن ملف أو فولدر (زي `coverage/` أو `dist/`) بتحتفظ بيه GitHub Actions بعد ما الـ runner يتمسح، وتقدر تحمله من صفحة الـ Run لمدة 7 أيام (`retention-days: 7` عشان منضيعش storage). وعملنا `if: matrix.node-version == '22'` عشان نرفع تقرير واحد بس مش اتنين مكررين بنفس الاسم.
-
-يلا نعمل push للـ `ci.yml` الجديد — وكمان نعمل push تاني صغيرة بسرعة بعده عشان نشوف الـ **concurrency** والـ **cache hit** بعنينا!
-
-`[COMMAND]`
-```powershell
-git add .github/workflows/ci.yml
-git commit -m "ci: add caching, concurrency, parallel jobs, matrix, artifacts, and audit"
-git push origin main
-```
-
-`[SCREEN: Browser — GitHub Actions tab]`
-
-`[PAUSE: 12s — show the visual graph of parallel jobs converging into Build TypeScript]`
-
-شوفوا الرسمة الحلوة اللي GitHub Actions رسمها لوحده!
-`Lint & Typecheck` و `Test (Node 20)` و `Test (Node 22)` و `Dependency Audit` شغالين **جنب بعض parallel**، والأسهم طالعة من `Lint` و `Test` رايحة لـ **`Build TypeScript`**.
-
-ولو فتحنا الـ Summary بتاعت الـ run، ننزل تحت نلاقي **Artifacts**:
-- `coverage-report-node-22`
-- `dist-bundle`
-
-ولو فتحنا لوج خطوة `Setup Node.js` في المرة التانية هتلاقيها كاتبة `Cache restored from key...`!
-
-كده بقى عندنا CI pipeline محترمة جداً. بس في سؤال خطير جداً دلوقتي:
-**ماذا لو مبرمج في التيم عمل PR وفيها test مكسور… ورغم إن الـ check أحمر، داس على زرار Merge؟**
-
-تعالوا نقفل الثغرة دي فوراً في Chapter 4!
-
-
----
-
-# Chapter 4 — Branch Protection & Failure Debugging (`00:50 – 01:02`)
-
-**Duration**: ~12 minutes  
-**Assets**: GitHub Settings (Rulesets) + VS Code (`tests/validation.test.ts`) + Pull Requests tab
-
----
-
-## [00:50 – 00:54] Protecting `main` with GitHub Branch Rulesets
-
-`[SCREEN: Browser — GitHub repo -> Settings -> Rules -> Rulesets]`
-
-يا شباب، الـ CI لوحده عامل زي إشارة مرور من غير مخالفة! لو المبرمج يقدر يشوف علامة الـ `✗` الحمراء وبرضه يعمل Merge على `main` أو يعمل `git push --force`، يبقى إحنا معملناش حماية حقيقية.
-
-عشان كده في كل شركة، بنعمل **Branch Protection** (أو **Ruleset** في واجهة GitHub الحديثة).
-
-خلينا نمشي عليها خطوة بخطوة قدامكم:
-1. نروح **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
-2. نسميها `Protect main` ونخلي الـ **Enforcement status** على **`Active`**.
-3. تحت **Target branches** نختار **Add target** → **Include default branch** (اللي هو `main`).
-4. دلوقتي نفعّل القواعد المهمة:
-   - **Require a pull request before merging**: يعني ممنوع أي حد يعمل `git push` مباشر على `main`! كل تعديل لازم ييجي من PR. *(أنا هخلي Required approvals على `0` هنا عشان بس أسجل لوحدي وأقدر أعمل merge قدامكم، بس في الشركات بنخليها `1` أو `2` عشان زميلك يعمل Code Review الأول!)*
-   - **Require status checks to pass**: وهنا نختار **Require branches to be up to date before merging** ونضيف الـ checks بتوعنا بالاسم اللي طلع من `ci.yml`:
-     - `Lint & Typecheck`
-     - `Test (Node 20)`
-     - `Test (Node 22)`
-     - `Build TypeScript`
-   - **Block force pushes**: محدش يمسح تاريخ Git على `main`!
-   - **Restrict deletions**: محدش يمسح `main` بالغلط!
-5. ندوس **Create**.
-
-*(ملاحظة سريعة: لازم الـ `ci.yml` يكون اشتغل مرة على الأقل قبل الخطوة دي عشان أسماء الـ checks تظهرلك في البحث!)*
-
----
-
-## [00:54 – 00:59] Intentional Failure Demo — Watching CI Save `main`
-
-`[SCREEN: VS Code Terminal & tests/validation.test.ts]`
-
-أجمل لحظة في الكورس: تعالوا نعمل غلطة **بالقصد** عشان تشوف بعينك إزاي الـ pipeline بتصطادها وتمنعها من الوصول لـ `main`.
-
-أول حاجة، نعمل branch جديد (عشان إحنا أصلاً قفلنا الـ push المباشر على `main`):
-
-`[COMMAND]`
-```powershell
-git checkout -b feat/broken-test
-```
-
-نفتح ملف `tests/validation.test.ts`، وفي أول test بتاع `slugifyTitle`، هنغير القيمة المتوقعة لـ `'ci-cd-WRONG'`.
-
-`[SCREEN: VS Code — edit tests/validation.test.ts line 6]`
-
-نحفظ الملف ونعمل commit و push للـ branch الجديد:
-
-`[COMMAND]`
-```powershell
-git add tests/validation.test.ts
-git commit -m "test: intentionally break slugify assertion for CI demo"
-git push -u origin feat/broken-test
-```
-
-`[SCREEN: Browser — GitHub repo -> Pull Requests -> Compare & pull request]`
-
-نفتح Pull Request من `feat/broken-test` رايح على `main`.
-*(خدوا بالكم من الـ template اللي ظهر لوحده في وصف الـ PR! ده جاي من ملف `.github/pull_request_template.md` — حركة تنظيمية شيك جداً في أي فريق!)*
-
-ندوس **Create pull request**.
-
-`[PAUSE: 10s — wait for CI checks to run and turn red]`
-
-بص الجمال! بص المنظر ده:
-- `Lint & Typecheck`: **✓ أخضر** (الـ syntax والـ types تمام!).
-- `Test (Node 20)`: **✗ أحمر!**
-- `Test (Node 22)`: **✗ أحمر!**
-- `Build TypeScript`: **Skipped** (مشتغلتش أصلاً لإنها محتاجة `needs: [lint-and-typecheck, test-matrix]` — وفرنا وقت ومصادر!).
-- وتحت خالص… زرار **Merge pull request** **مقفول تماماً!**
-
-*(نقطة مهمة ليك وإنت بتشتغل في أي شركة: متخافش من الـ logs الحمراء! تعالوا نتعلم نقرأ الـ failure log صح.)*
-
-نضغط **Details** جنب `Test (Node 22)`.
-تطلع لنا الشاشة السوداء بتاعت الـ runner. **متعملش scroll عشوائي!** انزل على أول خطوة عليها علامة `✗` حمراء (`Run tests with coverage`).
-
-هتلاقي **Vitest** مطلعلك الإجابة بوضوح تام:
-- Expected: `"ci-cd-WRONG"`
-- Received: `"ci-cd-with-github-actions"`
-في ملف `tests/validation.test.ts` سطر 6!
-
-حتى لو معملتش الـ bug بنفسك — أول ما تبص على كلمة **AssertionError** و **Expected vs Received** بتعرف المشكلة في 10 ثواني.
-
----
-
-## [00:59 – 01:02] Fixing the PR & Merging Safely
-
-`[SCREEN: VS Code — restore tests/validation.test.ts]`
-
-نرجع السطر 6 لقيمته الصح `'ci-cd-with-github-actions'`، نحفظ، ونعمل commit و push على **نفس الـ branch** (`feat/broken-test`) — مش بنقفل الـ PR ومش بنفتح واحدة جديدة!
-
-`[COMMAND]`
-```powershell
-git add tests/validation.test.ts
-git commit -m "fix: restore expected slugifyTitle assertion"
-git push
-```
-
-`[SCREEN: Browser — Pull Request page]`
-
-`[PAUSE: 10s — watch checks re-run automatically and turn green]`
-
-أول ما عملنا push، GitHub Actions لقطت الـ commit الجديد أوتوماتيك، لغت أي run قديم لو كان لسه شغال، وعادت الـ checks من الأول!
-وادي كل حاجة قلبت **أخضر**… وزرار **Merge pull request** فتح!
-
-ندوس **Squash and merge** (أو **Merge pull request**) → **Confirm** → **Delete branch**.
-*(ونصيحة سريعة: `Squash and merge` بيخلي تاريخ `main` نضيف جداً — كل feature عبارة عن commit واحدة واضحة بدل 15 commit مكتوب عليهم `fix typo` و `try again`!)*
-
-بعدين نرجع محلياً على `main` ونسحب التعديل:
-
-`[COMMAND]`
-```powershell
-git checkout main
-git pull
-```
-
-تمام أوي! كده إحنا ضامنين إن أي كود على `main` **نضيف ومتجرب**.
-الخطوة الجاية بقى: إزاي نحول الكود ده لـ **Docker image** جاهزة تتنقل وتشتغل على أي سيرفر في العالم، ونرفعها على **GHCR**!
-
-
----
-
-# Chapter 5 — Hardened Docker & GHCR (`01:02 – 01:20`)
-
-**Duration**: ~18 minutes  
-**Assets**: `docs/slides.html` (Slide 7) + VS Code (`Dockerfile`, `.dockerignore`, `docker-compose.yml`, `04-docker-build-ghcr.yml`) + GitHub Packages tab
-
----
-
-## [01:02 – 01:11] Walking Through a Production Multi-Stage `Dockerfile`
-
-`[SCREEN: docs/slides.html — Slide 7: Multi-Stage Docker + Immutable Tags]`
-
-وقفنا عند نقطة مهمة: الكود بتاعنا نجح في الـ CI ودخل `main`. طب ليه مانرفعش الكود نفسه على السيرفر ونشغل `npm install && npm run build && npm start` وخلاص؟
-
-تعالوا نفكر فيها زي مهندسين:
-- لو رفعت الكود نفسه على السيرفر: ممكن السيرفر يكون عليه Node 18 بدل 22.
-- لو الـ `node_modules` نزلت بإصدار مختلف أو حصل مشكلة في الإنترنت وقت الـ deploy، الـ production يقع في نص الليل.
-- لو احتجت ترجع للنسخة القديمة، هتضطر تعمل `git checkout` و `npm install` و `build` من الأول على السيرفر — وده بطيء وخطير!
-
-الحل؟ **Build once, deploy anywhere.**
-بنبني **Docker image** فيها الكود والـ runtime والـ dependencies مضغوطين ومختومين مرة واحدة في الـ CI، ونرفعها على **Container Registry** (اللي هو عندنا **GHCR — GitHub Container Registry**). بعد كده السيرفر شغلته بسيطة جداً: `docker pull` ← `docker run`!
-
-`[SCREEN: VS Code — open Dockerfile and .dockerignore side by side]`
-
-تعالوا نقرأ الـ `Dockerfile` بتاعنا حتة حتة عشان فيه تفاصيل **production-grade** مبتتشرحش في الكورسات السطحية:
-
-```dockerfile
-# Stage 1: Install deps & build TypeScript
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci
-
-COPY tsconfig.json tsconfig.build.json ./
-COPY src ./src
-RUN npm run build
-```
-
-خد بالك من **ترتيب السطور** هنا! ده سر مهم أوي في **Docker Layer Caching**:
-- إحنا عملنا `COPY package.json package-lock.json ./` و `RUN npm ci` **قبل** ما ننسخ `src/`!
-- ليه؟ عشان في 95% من التعديلات إنت بتغير كود في `src/` ومش بتغير `package.json`. فـ Docker يستخدم الـ cached layer بتاعت `npm ci` وميعيدش تنزيل الـ packages من أول وجديد!
-
-دلوقتي بص على **Stage 2**:
-
-```dockerfile
-# Stage 2: Production runtime (minimal, non-root)
-FROM node:22-alpine AS runner
-
-ARG APP_VERSION=1.0.0
-ARG GIT_SHA=unknown
-
-LABEL org.opencontainers.image.title="Sprout Up CI/CD Demo" \
-      org.opencontainers.image.version="${APP_VERSION}" \
-      org.opencontainers.image.revision="${GIT_SHA}"
-
-ENV NODE_ENV=production \
-    PORT=3000 \
-    APP_ENV=production \
-    APP_VERSION=${APP_VERSION} \
-    GIT_SHA=${GIT_SHA}
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-
-COPY --from=builder /app/dist ./dist
-COPY public ./public
-
-USER node
-EXPOSE 3000
-
-HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/health | grep -q '"status":"ok"' || exit 1
-
-CMD ["node", "dist/server.js"]
-```
-
-ركز في الـ 5 حركات الاحترافية دي — كل واحدة فيهم بتفرق في الـ CV والإنترفيو:
-1. **Multi-stage build (`builder` → `runner`)**: المرحلة الأولى فيها `typescript` و `vitest` و `eslint` وكل أدوات الـ dev. المرحلة التانية بتاخد **بس** فولدر `dist/` و `public/` وتنزل **`npm ci --omit=dev`**. حجم الـ image بيصغر جداً، والأهم: **attack surface** أقل بكتير!
-2. **`ARG APP_VERSION` و `GIT_SHA` متخزنين جوه `ENV`**: يعني كل Docker image **شايلة بطاقة هويتها جواها**! لما نعمل rollback بعد شوية لصورة `1.0.0`، الداشبورد لوحده هيرجع يقول `1.0.0` والـ SHA القديم من غير ما نقعد نلعب في متغيرات السيرفر!
-3. **`USER node`**: أخطر غلطة للمبتدئين إنهم يشغلوا الـ container بـ `root`. لو لا قدر الله حصلت ثغرة جوه الـ Node app، المهاجم يبقى `root`! صورة Node Alpine جاية أصلاً بمستخدم غير مميز اسمه `node` — استخدمه!
-4. **`HEALTHCHECK`**: Docker نفسه بيسأل `GET /health` كل 15 ثانية ويتأكد إن السيرفر فعلاً بيرد `"status":"ok"` — مش بس الـ process شغال!
-5. **`.dockerignore`**: بص عليه — مانعين `.git` و `node_modules` و `.env` و `tests` و `docs` و `*.pem` و `*.key` من دخول الـ build context. أولاً بيسرّع الـ build، ثانياً **بيمنع أي secret محلي يتسرب جوه Docker image!**
-
----
-
-## [01:11 – 01:20] Pushing Immutable Images to GHCR (`04-docker-build-ghcr.yml`)
-
-`[SCREEN: VS Code — open .github-step-by-step/04-docker-build-ghcr.yml]`
-
-دلوقتي عايزين GitHub Actions هي اللي تبني الـ Docker image وترفعها على **GHCR** (`ghcr.io/<username>/<repo>`).
-الميزة الكبيرة في GHCR إنه **موجود جوه GitHub نفسه**، مجاني للـ public images، ومش محتاج تعمل أكونت Docker Hub ولا تولّد access token يدوي — بتستخدم **`GITHUB_TOKEN`** الجاهز!
-
-بص على الصلاحيات فوق:
+### Pain #5: "عايز أنزل تقرير الـ coverage أو فولدر `dist/` بعد ما الـ runner يتمسح!"
+**Fix:** **`actions/upload-artifact@v7`** مع `retention-days: 7`:
 ```yaml
-permissions:
-  contents: read
-  packages: write
-```
-`packages: write` دي بس اللي بتسمح للـ job إنها ترفع صورة على GHCR.
-
-ودلوقتي بص على الحتة الذكية دي في خطوة `vars`:
-```bash
-SHORT_SHA="$(echo "${GITHUB_SHA}" | cut -c1-7)"
-IMAGE_LOWER="$(echo "ghcr.io/${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
-echo "short_sha=${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
-echo "image_tag=sha-${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
-echo "image_name=${IMAGE_LOWER}" >> "${GITHUB_OUTPUT}"
-```
-هنا في **تفصيلتين** بيضيعوا ناس كتير أول مرة:
-1. Docker / GHCR **بيرفض الحروف الكبيرة (uppercase)** في اسم الـ image! لو الـ GitHub username بتاعك فيه حرف capital زي `OmarDev`، الـ push هتفشل لو ماعملتش `tr '[:upper:]' '[:lower:]'`!
-2. بنكتب النتايج في **`$GITHUB_OUTPUT`** عشان نستخدمها في خطوات تانية أو jobs تانية (زي `deploy-staging` و `deploy-production`).
-
-وبعدها **قاعدة ذهبية تانية**:
-ليه بنحط tag اسمه **`sha-abc1234`** ومش بنعتمد على **`:latest`** بس؟
-تخيل إن `:latest` زي ورق sticky note بتشيله كل شوية وتحطه على آخر صندوق. لو عملت deploy مرتين ووقعت في التانية، لو كل اللي معاك هو `:latest` — **هترجع لإيه؟!** إنما **`sha-abc1234`** ده **immutable tag** (وسم ثابت عمره ما بيتغير): دايماً بيشاور على نفس الكود بالظبط!
-
-وبص على caching بتاع Docker:
-```yaml
-cache-from: type=gha
-cache-to: type=gha,mode=max
-```
-`docker/setup-buildx-action@v4` + `docker/build-push-action@v7` بيخزنوا Docker layers جوه cache بتاع GitHub Actions نفسه — تاني build بتخلص في ثواني بدل دقايق!
-
-*(ملاحظة سريعة للـ local dev: لو عندك Docker على جهازك، بص على `docker-compose.yml` اللي جهزناه في الـ repo — نفس الـ hardening بالظبط: `read_only: true`، `tmpfs: /tmp`، `no-new-privileges:true`، وبورت `26436:3000`!)*
-
-`[SCREEN: Browser — GitHub profile/repo -> Packages tab]`
-
-بعد أول ما الـ job بتاعة `build-and-scan` (في `cd.yml` بعد شوية) تشتغل، لما تدوس على تاب **Packages** في GitHub هتلاقي الـ package بتاعتك موجودة بكل الـ tags (`sha-xxxxxxx`، `staging-latest`، وبعدين `1.0.0`، `1.1.0`!) وكمان أمر `docker pull` جاهز.
-
-بس استنى… قبل ما نرفع أي Docker image للـ **GHCR** وللسيرفر الحقيقي، في سؤال أمني خطير:
-**ماذا لو الـ base image (`node:22-alpine`) أو مكتبة جواها فيها ثغرة أمنية خطيرة (CVE)؟**
-
-يلا نخش على **DevSecOps** في Chapter 6!
-
-
----
-
-# Chapter 6 — Security: Trivy, CodeQL & Dependabot (`01:20 – 01:32`)
-
-**Duration**: ~12 minutes  
-**Assets**: `docs/slides.html` (Slide 8) + VS Code (`05-security-trivy.yml`, `codeql.yml`, `dependabot.yml`, `cd.yml`) + GitHub Security tab
-
----
-
-## [01:20 – 01:25] Container Scanning with Trivy
-
-`[SCREEN: docs/slides.html — Slide 8: 4 Security Habits Every Team Expects]`
-
-زمان كان الأمن (Security) آخر حاجة في المشروع: نخلص كود ونرفع، وبعدين لو جه فريق security يقولنا "عندكم 20 ثغرة." النهاردة المفهوم اسمه **Shift Left Security** — يعني نمسك الثغرات بدري جوه الـ CI/CD pipeline قبل ما توصل للسيرفر أصلاً!
-
-أول طبقة حماية عندنا هي **Trivy** (أداة open-source مشهورة جداً من Aqua Security بتفحص Docker images عن أي ثغرات معروفة CVEs في الـ OS packages بتاعة Alpine أو في `node_modules`).
-
-`[SCREEN: VS Code — open .github-step-by-step/05-security-trivy.yml]`
-
-لاحظ الترتيب الذكي جداً في الخطوات:
-1. الأول بنبني الـ image **محلياً جوه الـ runner** (`load: true`, `push: false`) — **لسه مرفعناهاش على GHCR!**
-2. بعدين بنشغل **Trivy** عليها:
-```yaml
-- name: Scan image with Trivy
-  # Full commit SHA alternative for supply-chain hardening:
-  # uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-  uses: aquasecurity/trivy-action@v0.36.0
+- uses: actions/upload-artifact@v7
+  if: matrix.node-version == '22'
   with:
-    image-ref: ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.image_tag }}
-    format: table
-    exit-code: "1"
-    ignore-unfixed: true
-    vuln-type: os,library
-    severity: CRITICAL,HIGH
+    name: coverage-report-node-22
+    path: coverage/
+    retention-days: 7
 ```
-ركز في كل parameter:
-- `exit-code: "1"`: دي اللي بتخلي الـ pipeline **تفشل وتوقف الـ push والـ deploy** لو لقت ثغرة! لو سيبتها `"0"` هيطبع تحذير بس والناس هتطنّشه.
-- `severity: CRITICAL,HIGH`: بنوقف على الخطير بس عشان الـ pipeline متوقفش على تحذيرات نظرية تافهة.
-- `ignore-unfixed: true`: لو في ثغرة لسه ملهاش patch نازل أصلاً، متشلّش التيم كله في الفاضي — ركز على الثغرات اللي **ليها حل** وتقدر تحدثها فوراً.
-3. وبعد ما Trivy ترجع خضراء… ساعتها بس نعمل `docker login` و `push: true` على GHCR!
 
-*(قف ثانية عند التعليق اللي فوق `uses: aquasecurity/trivy-action@v0.36.0`!)*
-دي قصة حقيقية مهم أوي كل طالب حاسبات ومعلومات يعرفها:
-في **2026** حصلت حادثة **supply-chain attack** شهيرة جداً على `trivy-action` نفسها — مهاجمين قدروا يعدّلوا بعض الـ mutable tags! عشان كده Aqua Security نقلت كل الـ tags لصيغة `v` واضحة، والأهم إن خبراء الأمن دايماً بيقولولك: **لو بتستخدم third-party action حساسة، الـ tag ممكن يتنقل أو يتبدل… إنما الـ commit SHA الكامل (زي `ed142fd0673e97e23eac54620cfb913e5ce36c25`) مستحيل يتغير!**
-عشان كده لو شغال في شركة بجد أو fintech أو بنك، بتلاقيهم بيستخدموا commit SHA بدل `@vX`، ومشغلين **Dependabot** عشان يحدّث الـ SHAs دي أوتوماتيك!
+*(وسطرين bonus في 30 ثانية: **`timeout-minutes: 5`** عشان job معلّقة متاكلش الرصيد 6 ساعات، و job اسمها **`dependency-audit`** بتشغل `npm audit --omit=dev --audit-level=high`!)*
 
 ---
 
-## [01:25 – 01:29] CodeQL (SAST) & Dependabot
+## [01:06 – 01:08] Seeing the Real CI Graph Live!
 
-`[SCREEN: VS Code — open .github/workflows/codeql.yml]`
+`[SCREEN: Browser — GitHub Actions tab -> latest green CI run]`
 
-تاني طبقة حماية: **CodeQL** — دي أداة **SAST** (Static Application Security Testing) من GitHub نفسه.
-ببساطة: Trivy بتفحص الـ Docker image والـ packages. **CodeQL بتقرأ كود TypeScript و JavaScript بتاعك إنت نفسه** كأنه database، وتدور على أخطاء أمنية زي:
-- Command injection
-- SQL injection
-- Path traversal
-- XSS
-- Regex DoS
+شوفوا الجمال بعد ما فهمنا كل حتة لوحدها — **مبقتش مرعبة خالص، صح؟**
+- `Lint & Typecheck` + `Test (Node 20)` + `Test (Node 22)` + `Dependency Audit` شغالين parallel جنب بعض!
+- والأسهم متجمعة رايحة لـ **`Build TypeScript`**!
+- وتحت في الصفحة **Artifacts** جاهزة للتحميل (`coverage-report-node-22` و `dist-bundle`).
+- وكله خلص في حوالي **45 ثانية**!
 
-بص قد إيه ملف `codeql.yml` قصير ومفيد:
-- بيشتغل على `push` و `pull_request` لـ `main`.
-- وكمان **`schedule: cron: "0 4 * * 1"`** — يعني كل يوم اتنين الساعة 6 الصبح بتوقيت القاهرة بيعيد فحص الكود بقواعد الثغرات الجديدة حتى لو مفيش حد عمل push!
-- والصلاحيات: `security-events: write` عشان يرفع النتايج جوه تاب **Security → Code scanning** على GitHub!
-*(وميزة رهيبة: CodeQL مجانية تماماً على أي **public repository**!)*
-
-`[SCREEN: VS Code — open .github/dependabot.yml]`
-
-تالت طبقة حماية: **Dependabot**.
-الـ packages في npm و GitHub Actions و Docker base images بتتحدث كل أسبوع وفيها security fixes. بدل ما تقعد إنت كل جمعة تفتكر تحدثهم:
-ملف `.github/dependabot.yml` بيبعتلك **Pull Requests** أوتوماتيك كل أسبوع لـ:
-1. **`npm`** (مجمعين الـ devDependencies مع بعض عشان ميعملكش spam!).
-2. **`github-actions`** (يحدث `@v7` وغيرها!).
-3. **`docker`** (يحدث `node:22-alpine`!).
-
-وتخيل الروعة: لما Dependabot يفتحلك PR… **الـ CI بتاعك يشتغل لوحده عليه!** لو الـ update نضيف ومكسرش حاجة، تدوس Merge وإنت مطمن!
-
----
-
-## [01:29 – 01:32] The 3 Golden GitHub Actions Security Rules
-
-`[CAMERA]` أو `[SCREEN: VS Code — highlight permissions & env in cd.yml]`
-
-قبل ما ننط على السيرفر والـ Deploy، احفظ 3 قواعد security — أي واحد فيهم بيجي في إنترفيو DevOps/Backend:
-
-1. **Least-Privilege `permissions:`**: دايماً حط `permissions: contents: read` فوق خالص في الـ workflow، وافتح `packages: write` أو `security-events: write` **بس** على الـ job الوحيدة اللي محتاجاه.
-2. **إياك تحط `${{ ... }}` جاية من المستخدم جوه `run:` مباشرة!**
-   تخيل واحد فتح PR على الـ repo بتاعك بعنوان غريب فيه `; rm -rf /` أو أمر بيسرق Secrets. لو إنت كتبت:
-   `run: echo "${{ github.event.pull_request.title }}"`
-   ده **Script Injection** صريح!
-   الحل الصح: مررها الأول عن طريق `env:` وبعدين اقرأها في bash بـ `"${PR_TITLE}"` — زي ما عملنا بالظبط في الـ Discord notify job وفي `reusable-node-ci.yml`!
-3. **الـ Secrets عمرها ما تتطبع أو تدخل Git**: لا `.env`، ولا SSH private key، ولا API key! وحطينا كمان حماية في `.gitignore` و `.dockerignore`.
-
-يلا بقى للجزء اللي كلكم مستنيينه: **نرفع الـ app لايف على سيرفر حقيقي (`altare`) على بورت `26436`!**
+دلوقتي الـ **CI** بقت 10/10. يلا نبدأ نص التاني من الكورس: **إزاي نجهز الـ app عشان يشتغل في أي مكان بـ Docker!**
 
 
 ---
 
-# Chapter 7 — CD to VPS (`altare`), Staging & Approvals (`01:32 – 01:50`)
+# Chapter 6 — Basic Docker & GHCR (`01:08 – 01:22`)
 
-**Duration**: ~18 minutes  
-**Assets**: GitHub Settings (Secrets & Environments) + VS Code (`.github/workflows/cd.yml`, `scripts/deploy-node-release.sh`, `scripts/deploy-remote.sh`) + GitHub Actions tab + Live Browser (`:28816` staging & `:26436` prod) + Terminal (`ssh altare`)
+**Duration**: ~14 minutes  
+**Goal**: Explain Docker packaging simply (**2-stage idea first**, `.dockerignore`, `USER node`), immutable `sha-` tags vs `:latest`, and push to **GHCR** (`04-docker-build-ghcr.yml`) — saving the 3-stage Trivy hardening twist for Chapter 7 so it feels totally natural!  
+**Assets**: `docs/slides.html` (Slide 10) + VS Code (`.dockerignore`, `.github-step-by-step/04-docker-build-ghcr.yml`) + GitHub Packages tab
 
 ---
 
-## [01:32 – 01:37] Setting Up SSH Secrets & Environments Safely
+## [01:08 – 01:12] Why Docker? ("Build Once, Deploy Anywhere")
 
 `[CAMERA]`
 
-يا شباب، دلوقتي هنوصل الـ GitHub Actions بتاعنا بسيرفر Linux حقيقي (**`altare`** — `nl-ams05.altare.global`) عن طريق SSH!
+الـ CI دلوقتي تمام. طب ليه مانبعتش الكود نفسه على السيرفر ونقول `npm install && npm run build && npm start` وخلاص؟
+تخيل:
+- ممكن جهازك Node 22 والسيرفر Node 18.
+- ممكن الإنترنت يقطع أو package تتحدث وقت الـ deploy.
+- والرجوع للنسخة القديمة هيبقى بطيء وخطير.
 
-*(وقفة هندسية واقعية جداً بتحصل مع كل DevOps Engineer:*
-السيرفر بتاعنا ده **Altare Sandbox** — يعني container بيشتغل من غير systemd ومن غير صلاحيات nested Docker daemon. فلو جربنا نشغل `dockerd` جواه مش هيشتغل!
-طب المهندس الشاطر يعمل إيه؟ **يوقف؟** لا طبعاً!
-1. الـ **CI** على GitHub Actions لسه بيبني الـ **Docker image** الكاملة، ويفحصها بـ **Trivy**، ويرفعها على **GHCR**!
-2. والـ **CD** بتبعت الـ **release tarball** الثابتة (`dist/`, `public/`, `package.json`, `package-lock.json`, `.env.release`) على `altare` وتعمل **Atomic Symlink Release Deployment** بـ `scripts/deploy-node-release.sh` — نفس الأسلوب اللي بيشتغل بيه Capistrano و Vercel وكتير من سيرفرات الإنتاج الحقيقية!
-3. وكمان حاططلك **`scripts/deploy-remote.sh`** في الـ repo عشان لو استأجرت KVM VPS كامل (زي Hetzner أو DigitalOcean) تقدر تبدل السطرين وتشغل Docker هناك فوراً!*)
+الفكرة البسيطة في **Docker**: بنحط الكود + Node + الـ dependencies جوه "صندوق" واحد مختوم اسمه **Docker image**، بيتبني **مرة واحدة**، ويشتغل في أي مكان بنفس الشكل!
+
+---
+
+## [01:12 – 01:17] The Simple 2-Stage Dockerfile Concept
+
+`[SCREEN: docs/slides.html — Slide 10: Multi-Stage Docker + Immutable Tags]`
+
+فكرة الـ **multi-stage Dockerfile** أسهل مما تتخيل — اعتبرها **مرحلتين**:
+1. **Stage 1 (`builder`)**: فيها كل أدوات البناء (`typescript`, `vitest`, `eslint`). بتعمل `npm ci` وبعدين `npm run build` وتطلع فولدر `dist/`.
+2. **Stage 2 (`runner`)**: تاخد **بس** `dist/` و `public/` والـ production dependencies (`npm ci --omit=dev`).
+
+*(ملحوظة صغيرة بتفرق: بنعمل `COPY package.json package-lock.json` و `RUN npm ci` **قبل** `COPY src` عشان Docker يستخدم الـ cache لو مغيرناش الـ packages!)*
+
+ومعاه **3 أساسيات بسيطة**:
+- **`.dockerignore`**: تمنع `.git` و `node_modules` و `.env` والمفاتيح إنهم يدخلوا الـ image أصلاً!
+- **`USER node`**: متشغلش الـ container بـ `root` — استخدم الـ `node` user العادي.
+- **`HEALTHCHECK`**: Docker بيسأل `/health` كل 15 ثانية إن الـ app صاحي.
+
+*(وفي Chapter 7 كمان 5 دقايق، هنشوف مفاجأة حصلت مع Trivy خلتنا نعمل stage تالتة — هتتفاجئ من قد إيه هي بسيطة ومنطقية!)*
+
+---
+
+## [01:17 – 01:22] Pushing Immutable Images to GHCR (`04-docker-build-ghcr.yml`)
+
+`[SCREEN: VS Code — open .github-step-by-step/04-docker-build-ghcr.yml]`
+
+بنرفع الصورة فين؟ على **GHCR (GitHub Container Registry)** — جوه GitHub نفسه ومجاني للـ public repos ومش محتاج أكونت خارجي (بيستخدم `GITHUB_TOKEN` الجاهز!).
+
+بص على **3 سطور مهمة بس**:
+1. **`permissions: packages: write`**: عشان الـ job دي بس تقدر ترفع الصورة.
+2. **حول اسم الـ repo لـ lowercase (`tr '[:upper:]' '[:lower:]'`)**: عشان Docker بيرفض الحروف الكبيرة في أسماء الصور!
+3. **Immutable tag (`sha-abc1234`) مش `:latest` بس!**
+   - `:latest` بتتنقل كل ما ترفع نسخة جديدة — لو احتجت ترجع للقديمة مش هتلاقيها!
+   - `sha-abc1234` ثابتة للأبد: دايماً بتشاور على نفس الكود بالظبط!
+
+`[SCREEN: Browser — GitHub repo -> Packages tab]`
+
+بصوا على تاب **Packages** — الصورة مرفوعة فعلاً بـ `sha-` tag و `staging-latest`!
+
+دلوقتي سؤال بسيط جداً: **قبل ما نرفع الصورة دي لأي سيرفر… إزاي نطمن إنها مفيهاش ثغرات أمنية؟** يلا على Chapter 7!
+
+
+---
+
+# Chapter 7 — Security: Trivy, the 3-Stage Fix, CodeQL & Dependabot (`01:22 – 01:36`)
+
+**Duration**: ~14 minutes  
+**Goal**: Add security **without intimidation** — watch Trivy catch 39 real CVEs, see why the **3-stage `Dockerfile`** solves them cleanly, check CodeQL & real Dependabot PRs, and memorize 3 easy rules!  
+**Assets**: `docs/slides.html` (Slide 11) + VS Code (`05-security-trivy.yml`, `Dockerfile`, `codeql.yml`, `dependabot.yml`) + GitHub PRs (#1, #2, #3) & Security tab
+
+---
+
+## [01:22 – 01:28] Trivy Caught 39 CVEs — The "Aha!" Moment for 3-Stage Docker
+
+`[SCREEN: docs/slides.html — Slide 11: 4 Security Habits Every Team Expects]`
+
+`[SCREEN: VS Code — open .github-step-by-step/05-security-trivy.yml]`
+
+أول أداة أمان عندنا هي **Trivy** — بتفحص الـ Docker image **قبل** ما نرفعها على GHCR (`load: true, push: false`).
+- `exit-code: "1"`: بتوقف الـ pipeline لو لقت ثغرة!
+- `severity: CRITICAL,HIGH`: بنركز على الخطير بس.
+- `ignore-unfixed: true`: بنركز على الثغرات اللي ليها حل فعلاً.
+
+**ودلوقتي القصة الحقيقية اللي حصلت معانا في تجهيز الكورس:**
+أول مرة شغلنا Trivy على صورة 2-stage عادية، الـ pipeline **فشلت** وطلعت **39 ثغرة Critical/High**!
+بس لما فتحنا التقرير اتفاجئنا:
+- **الكود والـ `node_modules` بتوعنا: 0 ثغرات!**
+- **36 ثغرة** كانوا جوه `npm` اللي جاية متثبتة مع `node:22-alpine`!
+- و **3 ثغرات** كانوا في packages قديمة جوه **Alpine 3.25.1** نفسها!
+
+`[SCREEN: VS Code — open the real Dockerfile]`
+
+بص الحل البسيط والذكي اللي خلانا **منضعفش Trivy**:
+1. فصلنا `npm ci --omit=dev` في stage صغيرة اسمها **`deps`**.
+2. في الـ **`runner`** (Stage 3):
+   - عملنا **`apk upgrade --no-cache`** → صلّحت الـ 3 ثغرات بتاعة Alpine!
+   - وشيلنا `npm` / `npx` / `corepack` / `yarn` خالص (`rm -rf ...`) لإن السيرفر بيشغل `node dist/server.js` ومش محتاج package manager جواه أصلاً!
+3. وبعد التعديل ده؟ **Trivy عدت 100% خضراء!** *(وبس كده — دلوقتي الـ 3-stage Dockerfile بقت منطقية جداً وسهلة!)*
+
+---
+
+## [01:28 – 01:33] CodeQL (2 Min) & Live Dependabot PRs
+
+`[SCREEN: VS Code — open .github/workflows/codeql.yml]`
+
+تاني أداة: **CodeQL**.
+Trivy بتفحص الـ Docker image. **CodeQL بتقرأ كود TypeScript بتاعك إنت** وتدور على أخطاء أمنية (زي command injection أو path traversal). ملف صغير خالص وبيشتغل أسبوعياً كمان (`cron: "0 4 * * 1"`), ومجاني للـ public repos!
+
+`[SCREEN: VS Code — open .github/dependabot.yml]`
+
+تالت أداة: **Dependabot**.
+بتفتحلك Pull Requests أوتوماتيك كل أسبوع لتحديث `npm` و `github-actions` و `docker`.
+
+`[SCREEN: Browser — GitHub repo -> Pull Requests tab (#1, #2, #3)]`
+
+بص على الإثبات الحي في الـ repo بتاعنا دلوقتي:
+- **PR #2** (`appleboy/ssh-action` `1.2.3` → `1.2.5`): **CI + CodeQL خضر ✅** — patch آمنة!
+- **PR #3** (تحديثات major لـ `vitest`/`eslint`): **CI حمراء ❌** — وده بالظبط ليه **عمرك ما تعمل auto-merge من غير ما الـ CI توافق!**
+- **PR #1** (`node:22-alpine` → `26-alpine`): تحديث runtime كبير لازم يتجرب الأول.
+
+---
+
+## [01:33 – 01:36] 3 Simple Rules (+ 1 Senior Bonus Tip)
+
+`[CAMERA]`
+
+احفظ بس **3 قواعد بسيطة**:
+1. **`permissions: contents: read`** فوق كل workflow — وافتح `packages: write` بس على الـ job اللي محتاجاه.
+2. **إياك تحط بيانات جاية من المستخدم (`${{ github.event.pull_request.title }}`) جوه `run:` مباشرة!** مررها عن طريق `env:` الأول عشان تمنع الـ script injection.
+3. **الـ Secrets عمرها ما تدخل Git** (لا `.env` ولا مفاتيح SSH).
+
+*(Bonus نصيحة للناس اللي عايزة مستوى Senior: في 2026 حصلت حادثة supply-chain على tags بتاعة `trivy-action` نفسها — عشان كده الفرق الكبيرة في البنوك بتثبت الـ actions بـ **commit SHA كامل** بدل `@vX`!)*
+
+يلا بقى للجزء الممتع أوي: **نرفع الـ app لايف على السيرفر (`altare`) ونشوفها في المتصفح!**
+
+
+---
+
+# Chapter 8 — Live Deploy: Staging → Approve → Production (`01:36 – 01:50`)
+
+**Duration**: ~14 minutes  
+**Goal**: Explain live deployment simply first (*upload → restart → healthcheck*), watch **Staging `:28816`** and **Production `:26436`** side by side, click **Approve**, and *only then* explain the symlink trick that makes rollbacks instant!  
+**Assets**: GitHub Settings (Secrets & Environments) + VS Code (`.github/workflows/cd.yml`, `scripts/deploy-node-release.sh`) + Actions tab + Live Browser (`:28816` & `:26436`)
+
+---
+
+## [01:36 – 01:39] The Simple Mental Model First
+
+`[CAMERA]`
+
+إنسى أي تفاصيل معقدة دلوقتي. عملية الـ **Deploy** على السيرفر عبارة عن **3 خطوات بس**:
+1. نبعت النسخة الجاهزة (`release.tar.gz`) للسيرفر بـ SSH.
+2. نوقف النسخة القديمة ونشغل الجديدة.
+3. نخبط على **`/health`** نتأكد إنها صاحية وبترد `"status":"ok"`!
+
+*(وملاحظة صريحة ومفيدة عن السيرفر بتاعنا `altare`: ده **Altare Sandbox** من غير صلاحية تشغيل Docker daemon جواه. فعملنا أحسن حل عملي: الـ **CI** على GitHub لسه بيبني ويفحص ويرفع الـ **Docker image** على GHCR، والـ **CD** بيشغّل النسخة الجاهزة من Node مباشرة على `altare`! ولو إنت مأجر VPS كامل بـ Docker زي Hetzner أو DigitalOcean، هتلاقي `scripts/deploy-remote.sh` جاهز ليك في الـ repo!)*
+
+---
+
+## [01:39 – 01:43] Secrets & Environments on GitHub
 
 `[SCREEN: Browser — GitHub Settings -> Secrets and variables -> Actions]`
 
-أنا ضفت الـ Secrets دي قبل التسجيل (عمرنا ما نستخدم مفتاح SSH الشخصي — عملنا **dedicated deploy key** مخصوص للـ CI/CD):
-- **`SSH_HOST`**: `nl-ams05.altare.global`
-- **`SSH_USER`**: `root`
-- **`SSH_PORT`**: `26433`
-- **`SSH_PRIVATE_KEY`**: المفتاح الخاص بتاع الـ deploy.
-- **`DISCORD_WEBHOOK_URL`**: (اختياري) رابط webhook للتنبيهات.
-
-وتحت **Variables** ضفنا:
-- **`PUBLIC_APP_URL`**: `http://nl-ams05.altare.global:26436`
+حطينا بيانات الاتصال في **Secrets** (بـ dedicated deploy key مش مفتاحك الشخصي!):
+- `SSH_HOST`: `nl-ams05.altare.global`
+- `SSH_USER`: `root`
+- `SSH_PORT`: `26433`
+- `SSH_PRIVATE_KEY`: المفتاح الخاص بتاع الـ deploy
+- Variable `PUBLIC_APP_URL`: `http://nl-ams05.altare.global:26436`
 
 `[SCREEN: Browser — GitHub Settings -> Environments]`
 
-دلوقتي بص على الجمال في **Environments** — عندنا بيئتين **لايف في المتصفح**:
-1. **`staging`**: `http://nl-ams05.altare.global:28816` — من غير approval، بتتحدث أوتوماتيك مع كل merge على `main`!
-2. **`production`**: `http://nl-ams05.altare.global:26436` — فعّلنا عليها **`Required reviewers`** وحطينا اسمي، فبتقف وتستنى موافقة بشرية قبل ما تلمس بورت `26436`!
+وعندنا بيئتين لايف في المتصفح:
+- **`staging`** (`http://nl-ams05.altare.global:28816`): تتحدث أوتوماتيك مع كل merge على `main`!
+- **`production`** (`http://nl-ams05.altare.global:26436`): عليها **`Required reviewers`** (أنا) — يعني **لازم أدوس Approve الأول!**
+
+*(فاكر؟ لازم `concurrency: cancel-in-progress: false` في `cd.yml` عشان ممنوع نقطع deploy في نصها! وكمان في خطوة `notify` خلينا `if: env.DISCORD_WEBHOOK_URL != ''` على مستوى الـ step مش الـ job — دي قاعدة في GitHub Actions!)*
 
 ---
 
-## [01:37 – 01:44] Walking Through `.github/workflows/cd.yml` & Atomic Symlinks
+## [01:43 – 01:48] Live Side-by-Side Deploy!
 
-`[SCREEN: VS Code — open .github/workflows/cd.yml and scripts/deploy-node-release.sh]`
+`[SCREEN: Browser — Actions tab (CD) + two tabs: :28816 and :26436]`
 
-تعالوا نشوف **4 خطوات** جوه `.github/workflows/cd.yml`:
+اعمل تعديل صغير واضح في `src/data/courses.ts` (مثلاً ضيف كورس جديد) وادخله على `main` عن طريق PR.
 
-1. فوق خالص:
-```yaml
-concurrency:
-  group: cd-main
-  cancel-in-progress: false
-```
-هنا **`cancel-in-progress: false`** — ممنوع تقطع deploy في النص!
+`[PAUSE: 15s — watch Build, Scan & Push finish, then Deploy to Staging turn green]`
 
-2. **Job 1: `build-and-scan`**
-   - بتحسب `short_sha` و `image_tag=sha-xxxxxxx` و `app_version`.
-   - بتبني `release.tar.gz` جواها `dist/` و `public/` و `package.json` و `package-lock.json` و `.env.release` (فيه `APP_VERSION` و `GIT_SHA`)، وبترفعها كـ **artifact**.
-   - **وفي نفس الوقت** بتبني الـ **Docker image**، بتفحصها بـ **Trivy** (لو في ثغرة Critical/High ليها حل، **كل اللي بعدها بيقف!**)، وبترفعها على **GHCR**!
+**وقف هنا وشوف المنظر الرهيب ده:**
+- **تاب Staging (`:28816`)**: اتحدثت لوحدها وبتقول **`STAGING`** والـ **SHA الجديد**!
+- **تاب Production (`:26436`)**: **لسه على النسخة القديمة!** لإن `Deploy to Production` واقفة **صفراء (Waiting for approval)**!
 
-3. **Job 2: `deploy-staging` (`:28816`)**
-   - بتستخدم **`actions/download-artifact@v8`** تنزل نفس الـ `release.tar.gz` بالظبط.
-   - بـ **`appleboy/scp-action@v1`** بتبعت الـ tarball و `deploy-node-release.sh` للسيرفر.
-   - بـ **`appleboy/ssh-action@v1.2.3`** بتشغل `deploy-node-release.sh deploy staging <tag> 28816 <tarball>`.
+نضغط **`Review deployments`** ← نعلم على **`production`** ← **`Approve and deploy`**!
 
-   *بص الفكرة العبقرية جوه `deploy-node-release.sh`:*
-   ```
-   /opt/sprout-up/production/
-     releases/
-       sha-a1b2c3d/
-       v1.0.0/
-       v1.1.0/
-     current -> releases/v1.1.0
-     previous -> releases/v1.0.0
-     app.pid
-     app.log
-   ```
-   كل release في فولدر مستقل وثابت! بنعمل symlink swap على `current`، نشغل Node بـ `setsid nohup ... </dev/null >> app.log 2>&1 &` (عشان الـ SSH session متعلّقش!)، ونضرب **`/health`** لحد 15 محاولة!
-   ولو الـ `/health` فشل؟ **Auto-Rollback**: السكريبت نفسه بيرجع `current` لـ `previous` ويشغّل النسخة القديمة فوراً ويطلع `exit 1` عشان GitHub يبعتلك إنذار!
+`[PAUSE: 15s — wait for Deploy to Production to finish green]`
 
-4. **Job 3: `deploy-production` (`:26436`)**
-   - واقفة عند **`environment: production`** مستنية زرار الـ Approve!
-   - نفس السكريبت بالظبط، على بورت **`26436`**!
-
-5. **Job 4: `notify`**
-   - على الـ job: `if: always()`، وعلى الـ step: `if: env.DISCORD_WEBHOOK_URL != ''` (معلومة مهمة: GitHub Actions مش بتسمح باستخدام `env.` جوه الـ `if:` على مستوى الـ job — لازم على مستوى الـ step!) عشان التنبيه يوصلك **في النجاح وفي الفشل**!
+نعمل Refresh لتـاب **Production (`:26436`)**… **أهيه لايف قدامكم على الإنترنت!**
 
 ---
 
-## [01:44 – 01:50] Live Deployment — Two Tabs Side by Side!
+## [01:48 – 01:50] Why We Put Each Release in Its Own Folder (Symlink Trick)
 
-`[SCREEN: Browser — GitHub repo -> Actions tab -> CD workflow]`
+`[SCREEN: VS Code — briefly show the folder tree & scripts/deploy-node-release.sh]`
 
-`[PAUSE: 15s — watch build-and-scan finish, then deploy-staging turns green]`
+سؤال سريع في دقيقتين: بدل ما نمسح الملفات القديمة كل deploy، سكريبت `scripts/deploy-node-release.sh` بيعمل حركة ذكية جداً:
 
-يلا نتفرج على السحر بعنينا:
-1. `Build, Scan & Push`: **✓ خضراء!**
-2. `Deploy to Staging (altare :28816)`: **✓ خضراء!**
-3. **`Deploy to Production (altare :26436)`**: **🟡 WAITING!**
-
-دلوقتي افتح تابين جنب بعض:
-- **Staging**: `http://nl-ams05.altare.global:28816` → **متحدثة فعلاً** وبتقول `STAGING` والـ SHA الجديد!
-- **Production**: `http://nl-ams05.altare.global:26436` → **لسه على النسخة القديمة** لإنك لسه مدوستش Approve!
-
-`[SCREEN: Browser — click Review deployments -> Approve and deploy]`
-
-ندوس **`Review deployments`** ← نعلم على `production` ← **`Approve and deploy`**!
-
-`[PAUSE: 10s — wait for deploy-production and notify to turn green]`
-
-نعمل Refresh على **`http://nl-ams05.altare.global:26436`**…
-**أهيه لايف قدامكم!**
-- **`✓ Healthy & Ready`**
-- **Environment**: **`PRODUCTION`**
-- **Deployed Version** & **Git Commit SHA** متطابقين مع GitHub بالظبط!
-
-وللتأكيد من جوه السيرفر بـ SSH:
-
-`[COMMAND]`
-```bash
-ssh altare "ls -la /opt/sprout-up/staging /opt/sprout-up/production"
-ssh altare "curl -s http://127.0.0.1:28816/health; echo; curl -s http://127.0.0.1:26436/health"
+```text
+/opt/sprout-up/production/
+  releases/
+    sha-fa25cb3/
+    sha-65d849a/
+  current  -> releases/sha-65d849a
+  previous -> releases/sha-fa25cb3
 ```
 
-كده عندك **staging** و **production** لايف، مع Docker/Trivy/GHCR في الـ CI، ومع symlink rollback على السيرفر! يلا نقفل الكورس في Chapter 8 بـ **SemVer Releases** و **Discord** و **1-Click Rollback**!
+كل نسخة بتفضل محفوظة في فولدرها المستقل! فلو **`/health`** فشلت بعد أي deploy:
+- السكريبت **بيرجع `current` لـ `previous` لوحده فوراً (Auto-Rollback)**، ويشغّل النسخة القديمة، ويخلي الـ GitHub Action حمراء عشان يوصلك إنذار!
+- ولو إحنا حبينا نرجع بإيدينا بعد شوية؟ **بياخد ثانيتين!**
+
+وده اللي هنشوفه لايف حالاً في Chapter 9 الأخير!
 
 
 ---
 
-# Chapter 8 — SemVer Releases, Alerts, Rollback & Reusable CI (`01:50 – 02:02`)
+# Chapter 9 — SemVer Releases, 1-Click Rollback, Alerts & Wrap-Up (`01:50 – 02:02`)
 
 **Duration**: ~12 minutes  
-**Assets**: `docs/slides.html` (Slides 9 & 10) + VS Code (`release.yml`, `rollback.yml`, `reusable-node-ci.yml`, `src/data/courses.ts`) + GitHub Releases & Actions + Discord + Live Browser (`:26436`)
+**Goal**: Ship `v1.0.0` → `v1.1.0`, receive Discord alert, roll back in seconds, tease Reusable Workflows as a next step, and close with fresh-grad career tips!  
+**Assets**: `docs/slides.html` (Slides 12 & 13) + VS Code (`release.yml`, `rollback.yml`, `reusable-node-ci.yml`) + GitHub Releases/Actions + Discord + Live Browser (`:26436`)
 
 ---
 
-## [01:50 – 01:54] SemVer Tags & Automated GitHub Releases (`release.yml`)
+## [01:50 – 01:54] SemVer Releases (`v1.0.0` → `v1.1.0`)
 
-`[SCREEN: docs/slides.html — Slide 9: SemVer Tags & 30-Second Rollbacks]`
+`[SCREEN: docs/slides.html — Slide 12: SemVer Tags & 30-Second Rollbacks]`
 
-على أرض الواقع، فرق التطوير مش بتقول للعملاء "إحنا رفعنا `sha-a82b41c`." بنستخدم **Semantic Versioning (SemVer)**: **`vMAJOR.MINOR.PATCH`**:
-- **PATCH (`1.0.1`)**: تصليح bug من غير تغيير في الاستخدام.
-- **MINOR (`1.1.0`)**: feature جديدة متوافقة مع القديم (زي إضافة كورس جديد).
-- **MAJOR (`2.0.0`)**: تغيير جذري ممكن يكسر الكود القديم (breaking change).
+الفرق مش بتقول للعملاء "رفعنا `sha-65d849a`." بنستخدم **SemVer**: **`vMAJOR.MINOR.PATCH`**:
+- `PATCH` (`1.0.1`): تصليح bug.
+- `MINOR` (`1.1.0`): feature جديدة متوافقة مع القديم.
+- `MAJOR` (`2.0.0`): تغيير جذري ممكن يكسر القديم.
 
 `[SCREEN: VS Code — open .github/workflows/release.yml]`
 
-بص ملف `release.yml` بتاعنا بيشتغل إمتى:
-```yaml
-on:
-  push:
-    tags:
-      - "v*.*.*"
-```
-أول ما تعمل `git tag v1.0.0` وتعمل `git push origin v1.0.0`:
-1. `docker/metadata-action@v6` بتطلع أوتوماتيك 3 tags للصورة على GHCR: `1.0.0` و `1.0` و `latest`.
-2. بتبني `sprout-up-v1.0.0.tar.gz` وتبني وتدفع Docker image بـ `APP_VERSION=v1.0.0`.
-3. `softprops/action-gh-release@v3` بتفتحلك صفحة **GitHub Release** رسمية وفيها **auto-generated release notes** ومرفق معاها ملف `sprout-up-v1.0.0.tar.gz`!
-4. وتنزل `v1.0.0` على production (`http://nl-ams05.altare.global:26436`) بعد الـ approval!
+ملف `release.yml` بيشتغل أول ما تعمل push لأي tag بشكل `v*.*.*`:
+1. بيبني الـ Docker image ويرفعها على GHCR بـ tags: `1.0.0` و `1.0` و `latest`.
+2. بيبني `sprout-up-v1.0.0.tar.gz` ويفتح **GitHub Release** رسمية مع **auto-generated release notes** ومرفق الـ `.tar.gz`!
+3. وبعد الـ approval ينزلها على **`http://nl-ams05.altare.global:26436`**.
 
-يلا نجرب `v1.0.0` حالاً!
+يلا نجرب `v1.0.0` ← نضيف `"Kubernetes 101"` في `src/data/courses.ts` ← ونجرب `v1.1.0`:
 
 `[COMMAND]`
-```powershell
-git checkout main
-git pull
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-`[PAUSE: 15s — approve production in Actions, then check Releases tab & refresh :26436]`
-
-شوفوا! صفحة **Releases** بقى فيها `v1.0.0` منسقة لوحدها، وبورت `26436` بقى مكتوب عليه **`v1.0.0`**!
-
-دلوقتي يلا نضيف feature جديدة عشان نجرب `v1.1.0` وبعدين نعمل **rollback** قدامكم!
-نضيف كورس جديد في `src/data/courses.ts` اسمه **`Kubernetes 101`** (من خلال PR سريع أو commit للتجربة)، ونعمل tag `v1.1.0` ونعمله push.
-
-`[COMMAND]`
-```powershell
-git tag v1.1.0
-git push origin v1.1.0
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+# (بعد ما تخلص وتوافق عليها، ضيف كورس Kubernetes 101 عن طريق PR، وبعدين:)
+git tag v1.1.0 && git push origin v1.1.0
 ```
 
 `[PAUSE: 15s — approve production, refresh :26436 to show v1.1.0 + Kubernetes 101]`
 
-أهي! الصفحة بتقول **`v1.1.0`** وكورس **`Kubernetes 101`** ظاهر لايف!
+أهي على بورت `26436`: **`v1.1.0`** وكورس **`Kubernetes 101`** ظاهرين لايف!
 
 ---
 
-## [01:54 – 01:57] Discord Notifications & 1-Click Rollback (`rollback.yml`)
+## [01:54 – 01:58] Discord Alert & 1-Click Rollback!
 
-`[SCREEN: Browser — Discord channel showing Sprout Up CD notification]`
+`[SCREEN: Browser — Discord channel]`
 
-بصوا كمان على Discord — أول ما الـ deploy خلص، وصلت رسالة أوتوماتيك فيها اسم الـ repo، وحالة الـ deploy (`success`)، ورقم الـ image tag، ولينك مباشر للـ GitHub Actions run!
+*(ولو ضفت `DISCORD_WEBHOOK_URL` في Secrets، هتلاقي رسالة وصلت أوتوماتيك بحالة الـ deploy والـ release ولينك الـ Actions run — عشان `if: always()` بتبعت في النجاح وفي الفشل!)*
 
-*(وهنا نعيد التنبيه المهم: استخدمنا `jq -n --arg` مع `env:` عشان عمرنا ما نبعت بيانات مش موثوقة مباشرة جوه JSON string أو command line!)*
-
-ودلوقتي… تخيل إننا اكتشفنا فجأة إن **`v1.1.0`** فيها bug خطيرة في الـ production! **المفروض تقعد ترقع الكود وترفع fix جديد؟**
-لا! **الأول رجّع الموقع يشتغل للـ users فوراً (Rollback)، وبعدين ابقى صلّح براحتك على جهازك!**
-
-`[SCREEN: VS Code — open .github/workflows/rollback.yml]`
-
-بص ملف `rollback.yml`:
-- بيشتغل بـ `workflow_dispatch` وبيطلب منك input واحد بس: **`release_tag`**.
-- بيفحصه بالـ regex (`^[a-zA-Z0-9._-]+$`) عشان محدش يدخل رموز غريبة في الـ shell.
-- وبنفس `concurrency: cd-main` عشان ميتصادمش مع أي deploy تاني شغال.
+ودلوقتي السيناريو الواقعي: **اكتشفنا bug في `v1.1.0`!**
+**القاعدة الذهبية: الأول رجّع الموقع للـ users فوراً (Rollback)، وبعدين صلّح على مهلك!**
 
 `[SCREEN: Browser — Actions -> Rollback Production -> Run workflow]`
 
-نكتب `release_tag`: **`v1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
+بص قد إيه `rollback.yml` سهل:
+- بنكتب `release_tag`: **`v1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
 
-`[PAUSE: 10s — watch rollback finish and refresh http://nl-ams05.altare.global:26436]`
+`[PAUSE: 10s — refresh http://nl-ams05.altare.global:26436]`
 
-اعمل Refresh لبورت **`26436`**…
-**شوفوا بعينيكم!**
+اعمل Refresh على **`26436`**…
 - النسخة رجعت فوراً لـ **`v1.0.0`**!
-- والـ Git SHA رجع بتاع **`v1.0.0`**!
-- وكورس `Kubernetes 101` اختفى — من غير ما نلمس سطر كود واحد ومن غير ما نعمل build من الأول! الـ symlink اتبدل والـ process اتعاد تشغيله في ثواني!
-
-ده معنى كلمة **Immutable Artifacts + Fast Rollback**.
+- الـ Git SHA رجع بتاع **`v1.0.0`**!
+- وكورس `Kubernetes 101` اختفى — **في ثواني، ومن غير build جديد ومن غير لمس سطر كود!**
 
 ---
 
-## [01:57 – 01:59] Bonus Pro Move: Reusable Workflows (`reusable-node-ci.yml`)
+## [01:58 – 02:02] Bonus Teaser, Interview Tips & Sprout Up Outro
 
-`[SCREEN: VS Code — open .github/workflows/reusable-node-ci.yml]`
+`[SCREEN: VS Code — glance briefly at .github/workflows/reusable-node-ci.yml]`
 
-آخر حتة تكنيكال سريعة عشان لما تدخل شركة كبيرة متتفاجئش:
-تخيل إن شركة عندها 20 microservice كلهم Node.js + TypeScript. هتنسخ `ci.yml` عشرين مرة؟ لو غيرت Node 22 لـ 24 هتلف تعدل 20 repo؟
+*(Bonus لمحة سريعة في دقيقة: لو دخلت شركة عندها 20 مشروع Node، بتكتب الـ CI مرة واحدة بـ `workflow_call` في `reusable-node-ci.yml` وباقي المشاريع تناديها في 5 سطور!)*
 
-طبعاً لا! GitHub Actions فيها **`workflow_call`** — يعني **Reusable Workflow** بتكتبها مرة واحدة في repo مركزي، وأي مشروع تاني يناديها في 5 سطور بس:
-
-```yaml
-jobs:
-  ci:
-    uses: etahamad/sprout-up-cicd-demo/.github/workflows/reusable-node-ci.yml@main
-    with:
-      node-version: "22"
-      run-coverage: true
-```
-
-مبدأ **DRY** اللي اتعلمناه في البرمجة (Don't Repeat Yourself) — نفس الكلام بالظبط جوه الـ CI/CD!
-
----
-
-## [01:59 – 02:02] Fresh Grad Career Tips & Sprout Up Wrap-Up
-
-`[SCREEN: docs/slides.html — Slide 10: Ready for Your First Technical Interview]`
+`[SCREEN: docs/slides.html — Slide 13: Ready for Your First Technical Interview]`
 
 `[CAMERA]`
 
-يا شباب، إحنا النهاردة في ساعتين بس بنينا حاجة لو حطيتها في الـ CV بتاعك وعلى GitHub بجد… هتفرقك عن 90% من الناس اللي بتقدم على نفس الوظيفة:
-- CI كامل بـ lint و typecheck و matrix tests و caching و artifacts و audit.
-- Branch protection و PR workflow حقيقية.
-- Multi-stage Docker image محمية (non-root) على GHCR بـ immutable SHA tags.
-- 3 طبقات أمان: Trivy و CodeQL و Dependabot + least-privilege permissions.
-- Deploy حقيقي عن طريق SSH على سيرفر لايف (`altare`، بورت `26436`) بـ Staging و Manual Approval و Auto-Rollback.
-- SemVer tags و GitHub Releases و Discord Alerts و 1-click Rollback و Reusable Workflows.
+يا شباب، افتكروا إحنا بدأنا فين ووصلنا فين:
+بدأنا بملف `echo` من 17 سطر → بقى عندنا CI كاملة → Branch Protection → 3-stage Docker + Trivy + GHCR → CodeQL + Dependabot → Staging `:28816` → Approval → Production `:26436` → SemVer Releases → و 1-click Rollback!
 
-**تحدي عملي ليك بعد ما تقفل الفيديو:**
+**تحدي عملي ليك بعد الكورس:**
 1. اعمل Fork للـ repo ده على حسابك.
-2. غير الداتا بتاعة الكورسات باسم مشروع التخرج بتاعك أو فكرة مشروع جديد.
-3. سيب في تاريخ الـ PRs واحد فيه check أحمر واتصلح لـ check أخضر — ده حرفياً أحلى دليل للـ recruiter إنك بتفهم CI/CD فعلاً مش نسخ ولصق!
-4. وحط CI badge أخضر فوق الـ `README.md`.
+2. غير الكورسات لبيانات مشروعك أو مشروع التخرج.
+3. سيب في تاريخك PR واحدة فيها check أحمر واتصلحت لأخضر — أحلى إثبات للـ recruiter إنك فاهم مش ناسخ!
 
-ولو حابب تكمل المستوى اللي بعده لوحدك، دي المواضيع الجاية اللي أنصحك تقرأ عنها:
-- تشغيل **PostgreSQL** و **Redis** جوه GitHub Actions باستخدام **`services:`**.
-- وضع **Nginx** reverse proxy قدام الكونتينر مع **HTTPS (Let's Encrypt)** بدل البورت المكشوف.
-- **OIDC keyless authentication** بدل ما تخزن long-lived cloud keys جوه AWS أو GCP أو Azure.
-- **Blue-Green** و **Canary Deployments** ومقدمة في **Kubernetes**.
+**مواضيع تكمل بيها المستوى اللي بعده:**
+- `services:` لتشغيل PostgreSQL / Redis جوه الـ CI
+- Nginx reverse proxy + HTTPS (Let's Encrypt)
+- OIDC keyless auth للـ Cloud (AWS / GCP / Azure)
+- Blue-Green / Canary Deployments و Kubernetes
 
-شكراً جداً إنكم كملتوا الساعتين معايا على **Sprout Up**. لو الكورس فادك، جرب تعمل الـ pipeline بإيدك ومتكتفيش بالفرجة… وأشوفكم في الكورس الجاي إن شاء الله. سلام!
+شكراً جداً إنكم كملتوا الكورس معايا على **Sprout Up**! جربوها بإيدكم، وأشوفكم في الكورس الجاي إن شاء الله. سلام!
 
 
 ---

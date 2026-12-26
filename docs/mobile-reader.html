@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Sprout Up · CI/CD Mobile Reader</title>
+    <style>
+      :root {
+        --bg-light: #f6f8f6;
+        --bg-dark: #0c130f;
+        --card-light: #ffffff;
+        --card-dark: #141f19;
+        --ink-light: #132118;
+        --ink-dark: #eef5f0;
+        --muted-light: #4a6052;
+        --muted-dark: #a6beb0;
+        --line-light: #d2dfd6;
+        --line-dark: #2a3f33;
+        --brand-light: #0f6b43;
+        --brand-dark: #4de097;
+        --brand-ink-light: #ffffff;
+        --brand-ink-dark: #062114;
+        --code-bg-light: #121c17;
+        --code-bg-dark: #080d0a;
+
+        --bg: var(--bg-light);
+        --card: var(--card-light);
+        --ink: var(--ink-light);
+        --muted: var(--muted-light);
+        --line: var(--line-light);
+        --brand: var(--brand-light);
+        --brand-ink: var(--brand-ink-light);
+        --code-bg: var(--code-bg-light);
+        --font-scale: 17px;
+
+        color-scheme: light dark;
+        accent-color: var(--brand);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: var(--bg-dark);
+          --card: var(--card-dark);
+          --ink: var(--ink-dark);
+          --muted: var(--muted-dark);
+          --line: var(--line-dark);
+          --brand: var(--brand-dark);
+          --brand-ink: var(--brand-ink-dark);
+          --code-bg: var(--code-bg-dark);
+        }
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --card: light-dark(var(--card-light), var(--card-dark));
+          --ink: light-dark(var(--ink-light), var(--ink-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --line: light-dark(var(--line-light), var(--line-dark));
+          --brand: light-dark(var(--brand-light), var(--brand-dark));
+          --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+          --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        }
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+        font-size: var(--font-scale);
+        line-height: 1.85;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: 4rem;
+      }
+
+      .progress-track {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 3px;
+        background: transparent;
+        z-index: 30;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--brand);
+      }
+
+      header.topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        padding: 0.6rem 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .brand-title {
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        min-width: 38px;
+        min-height: 36px;
+        padding: 0 0.55rem;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .icon-btn:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 1rem 0.9rem 2rem;
+      }
+
+      .hero {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.15rem 1.1rem;
+        margin-bottom: 1rem;
+      }
+
+      .hero h1 {
+        margin: 0 0 0.3rem;
+        font-size: 1.35rem;
+        line-height: 1.4;
+      }
+
+      .hero p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      nav.toc {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      nav.toc h2 {
+        margin: 0 0 0.6rem;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      nav.toc ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      nav.toc a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0.5rem 0.6rem;
+        border-radius: 10px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        font-size: 0.88rem;
+        line-height: 1.4;
+      }
+
+      nav.toc a.read {
+        border-color: var(--brand);
+        opacity: 0.78;
+      }
+
+      .nav-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: var(--brand);
+        color: var(--brand-ink);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+      }
+
+      article.chapter {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.2rem 1.05rem;
+        margin-bottom: 1.2rem;
+        scroll-margin-top: 64px;
+      }
+
+      .chapter-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .chapter-badge {
+        display: inline-block;
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        background: var(--brand);
+        color: var(--brand-ink);
+        font-size: 0.75rem;
+        font-weight: 700;
+        direction: ltr;
+      }
+
+      .done-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--muted);
+        cursor: pointer;
+        min-height: 36px;
+      }
+
+      .done-toggle input {
+        width: 18px;
+        height: 18px;
+      }
+
+      article.chapter h2 {
+        margin: 0.2rem 0 0.7rem;
+        font-size: 1.25rem;
+        line-height: 1.45;
+      }
+
+      article.chapter h3 {
+        margin: 1.25rem 0 0.5rem;
+        font-size: 1.05rem;
+        line-height: 1.5;
+        color: var(--brand);
+      }
+
+      article.chapter h4 {
+        margin: 1rem 0 0.35rem;
+        font-size: 0.98rem;
+      }
+
+      article.chapter p {
+        margin: 0 0 0.75rem;
+      }
+
+      article.chapter ul, article.chapter ol {
+        margin: 0 0 0.85rem;
+        padding-right: 1.35rem;
+        padding-left: 0;
+      }
+
+      article.chapter li {
+        margin-bottom: 0.35rem;
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 1.1rem 0;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.86em;
+        unicode-bidi: isolate;
+      }
+
+      p code, li code, h2 code, h3 code, h4 code {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 0.05rem 0.3rem;
+        overflow-wrap: anywhere;
+      }
+
+      .code-wrap {
+        position: relative;
+        background: var(--code-bg);
+        color: #e8f3ec;
+        border-radius: 10px;
+        padding: 0.85rem 0.9rem;
+        margin: 0.65rem 0 0.95rem;
+        overflow-x: auto;
+        text-align: left;
+      }
+
+      .code-wrap pre {
+        margin: 0;
+      }
+
+      .code-wrap code {
+        font-size: 0.8rem;
+        line-height: 1.55;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: inherit;
+      }
+
+      .code-lang {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.6rem;
+        font-family: ui-monospace, monospace;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        color: #8ab89d;
+      }
+
+      .cue-row {
+        margin: 0.8rem 0 0.45rem !important;
+      }
+
+      .cue {
+        display: inline-block;
+        font-family: ui-monospace, monospace;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        unicode-bidi: isolate;
+        overflow-wrap: anywhere;
+      }
+
+      .cue-camera { border-color: #3b82f6; color: #1d4ed8; }
+      .cue-screen { border-color: #10b981; color: #047857; }
+      .cue-command { border-color: #f59e0b; color: #b45309; }
+      .cue-pause { border-color: #8b5cf6; color: #6d28d9; }
+
+      @media (prefers-color-scheme: dark) {
+        .cue-camera { color: #93c5fd; }
+        .cue-screen { color: #6ee7b7; }
+        .cue-command { color: #fcd34d; }
+        .cue-pause { color: #c4b5fd; }
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.82rem;
+        padding-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+    <header class="topbar">
+      <div>
+        <span class="brand-title">Sprout Up · CI/CD</span>
+        <span class="brand-sub" id="done-count">0 / 9 مقروء</span>
+      </div>
+      <div class="toolbar">
+        <button class="icon-btn" id="font-dec" type="button" aria-label="تصغير الخط">A-</button>
+        <button class="icon-btn" id="font-inc" type="button" aria-label="تكبير الخط">A+</button>
+        <button class="icon-btn" id="toc-btn" type="button">الفهرس</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>CI/CD with GitHub Actions — نسخة الموبايل</h1>
+        <p>السكريبت الكامل بالعامية المصرية (9 فصول متدرجة من السهل للمتقدم). بيحفظ مكان القراءة والفصول اللي خلصتها تلقائياً على موبايلك.</p>
+      </section>
+
+      <nav class="toc" id="toc" aria-label="فهرس الفصول">
+        <h2>اختار الفصل</h2>
+        <ol>
+          <li><a href="#ch-1" data-ch="ch-1"><span class="nav-num">1</span><span class="nav-label">Mental Model &amp; Basics Primers (<code dir="ltr">00:00 – 00:16</code>)</span></a></li>
+<li><a href="#ch-2" data-ch="ch-2"><span class="nav-num">2</span><span class="nav-label">Demo App Tour &amp; Hello Runner (<code dir="ltr">00:16 – 00:30</code>)</span></a></li>
+<li><a href="#ch-3" data-ch="ch-3"><span class="nav-num">3</span><span class="nav-label">Baby CI: Just One Simple Job (<code dir="ltr">00:30 – 00:42</code>)</span></a></li>
+<li><a href="#ch-4" data-ch="ch-4"><span class="nav-num">4</span><span class="nav-label">Branch Protection &amp; Breaking a Test on Purpose (<code dir="ltr">00:42 – 00:54</code>)</span></a></li>
+<li><a href="#ch-5" data-ch="ch-5"><span class="nav-num">5</span><span class="nav-label">Upgrade CI: One Pain → One Fix (<code dir="ltr">00:54 – 01:08</code>)</span></a></li>
+<li><a href="#ch-6" data-ch="ch-6"><span class="nav-num">6</span><span class="nav-label">Basic Docker &amp; GHCR (<code dir="ltr">01:08 – 01:22</code>)</span></a></li>
+<li><a href="#ch-7" data-ch="ch-7"><span class="nav-num">7</span><span class="nav-label">Security: Trivy, the 3-Stage Fix, CodeQL &amp; Dependabot (<code dir="ltr">01:22 – 01:36</code>)</span></a></li>
+<li><a href="#ch-8" data-ch="ch-8"><span class="nav-num">8</span><span class="nav-label">Live Deploy: Staging → Approve → Production (<code dir="ltr">01:36 – 01:50</code>)</span></a></li>
+<li><a href="#ch-9" data-ch="ch-9"><span class="nav-num">9</span><span class="nav-label">SemVer Releases, 1-Click Rollback, Alerts &amp; Wrap-Up (<code dir="ltr">01:50 – 02:02</code>)</span></a></li>
+        </ol>
+      </nav>
+
+      
+    <article class="chapter" id="ch-1">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 1 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-1">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 1 — Mental Model &amp; Basics Primers (<code dir="ltr">00:00 – 00:16</code>)</h2>
+<p><strong>Duration</strong>: ~16 minutes</p>
+<p><strong>Goal</strong>: Understand <em>why</em> CI/CD exists, the difference between CI / Delivery / Deployment, and the 3 tiny prerequisites (Git/PR, YAML, Env/SSH) — with <strong>zero scary jargon</strong> yet!</p>
+<p><strong>Assets</strong>: Camera + <code dir="ltr">docs/slides.html</code> (Slides 1 → 8)</p>
+<hr>
+<h3>[00:00 – 00:03] Hook &amp; Welcome</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>أهلاً بيكم يا شباب في كورس جديد على <strong>Sprout Up</strong>!</p>
+<p>لو إنت طالب حاسبات ومعلومات، أو لسه متخرج، أو بدأت أول شغلانة ليك… أكيد شوفت في إعلانات الشغل جملة: <strong>&quot;مطلوب أساسيات CI/CD.&quot;</strong></p>
+<p>وساعات الواحد وهو لسه بيبدأ، بيسمع المصطلح ده فيحس إنه محتاج يحفظ مية أداة ويبقى DevOps Engineer عنده عشر سنين خبرة. الحقيقة؟ <strong>الموضوع أبسط بكتير مما تتخيل!</strong></p>
+<p>في الساعتين الجايين دول هنمشي <strong>درجة درجة</strong> — كل خطوة بتحل مشكلة واحدة بس، ومش هننط مرة واحدة للحاجات الصعبة:</p>
+<ul>
+<li>هنبدأ بملف صغير خالص من 17 سطر نكتبه <strong>بإيدينا من الصفر</strong>.</li>
+<li>بعدين نحوله لـ <strong>CI بسيطة</strong> في job واحدة (وبس!).</li>
+<li>نجرب نكسر test بالقصد ونشوف إزاي الـ CI بتوقفنا قبل ما نبوظ <code dir="ltr">main</code>.</li>
+<li>بعدين نطورها <strong>واحدة واحدة</strong>: caching، parallel، matrix، Docker، security، وفي الآخر نرفع <strong>لايف</strong> على سيرفر حقيقي قدام عنينا على بورت <code dir="ltr">28816</code> (<code dir="ltr">staging</code>) و <code dir="ltr">26436</code> (<code dir="ltr">production</code>)، ونعمل <strong>rollback</strong> يرجع النسخة القديمة في ثواني!</li>
+</ul>
+<p>يلا نبدأ من الصفر خالص.</p>
+<hr>
+<h3>[00:03 – 00:07] Why CI/CD &amp; Interview Classic (CI vs Delivery vs Deployment)</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slides 1 &amp; 2]</code></p>
+<p>تخيل معايا سيناريو بيحصل كتير في مشاريع التخرج: إنت وصاحبك شغالين على نفس المشروع. رفعت تعديل جديد بإيدك على السيرفر… وفجأة السايت وقع! أول جملة بتتقال: <strong>&quot;والله شغال على جهازي!&quot;</strong></p>
+<p>الـ <strong>CI/CD</strong> اتعمل عشان يمنع الكلام ده: بدل ما نعتمد على ذاكرتنا وإيدينا، بنخلي سيرفر أوتوماتيك يفحص الكود قبل ما يدخل <code dir="ltr">main</code>، ويجهزه ويرفعه بطريقة منظمة ومتكررة.</p>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 3: CI vs Delivery vs Deployment]</code></p>
+<p>ركز في الـ slide دي عشان <strong>أشهر سؤال إنترفيو لـ fresh grad</strong>:</p>
+<ol>
+<li><strong>CI — Continuous Integration</strong>:</li>
+</ol>
+<p>كل ما ترفع كود أو تفتح Pull Request، سكريبت أوتوماتيك يشغل: <strong>lint</strong> + <strong>tests</strong> + <strong>build</strong>. الهدف: تكتشف الغلطة بعد دقيقتين مش بعد أسبوعين!</p>
+<ol>
+<li><strong>Continuous Delivery</strong>:</li>
+</ol>
+<p>بعد ما الـ CI ينجح، النسخة بتتجهز وتنزل أوتوماتيك على <strong>Staging</strong> (نسخة للتجربة)، بس عشان تروح للـ <strong>Production</strong> وللعملاء… <strong>في بني آدم بيدوس Approve</strong>.</p>
+<ol>
+<li><strong>Continuous Deployment</strong>:</li>
+</ol>
+<p>زي Delivery بالظبط، بس <strong>من غير زرار Approve</strong> — لو كل الفحوصات خضراء، الكود بيطلع للعملاء أوتوماتيك فوراً!</p>
+<p>إحنا النهاردة هنبني <strong>Continuous Delivery</strong> بزرار Approve حقيقي، لإن ده الأأمن والأكثر انتشاراً في الشركات.</p>
+<hr>
+<h3>[00:07 – 00:10] GitHub Actions in 4 Simple Words</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 4: GitHub Actions Anatomy]</code></p>
+<p>متشغلش بالك بأي مصطلحات تقيلة دلوقتي — في المرحلة دي إنت مش محتاج غير <strong>4 كلمات</strong> بس:</p>
+<ol>
+<li><strong>Event (<code dir="ltr">on:</code>)</strong>: الحدث اللي بيصحي الأوتوميشن (زي <code dir="ltr">push</code> أو <code dir="ltr">pull_request</code>).</li>
+<li><strong>Workflow</strong>: ملف <strong>YAML</strong> جوه <code dir="ltr">.github/workflows/</code>.</li>
+<li><strong>Job &amp; Runner</strong>: مهمة بتشتغل على جهاز Linux نضيف تماماً في السحابة (<code dir="ltr">ubuntu-latest</code>)، وبعد ما تخلص الجهاز بيتمسح!</li>
+<li><strong>Steps</strong>: الخطوات بالترتيب جوه الـ job — يا إما أمر shell (<code dir="ltr">run:</code>) يا إما خطوة جاهزة (<code dir="ltr">uses:</code>).</li>
+</ol>
+<p><em>(هنأجل أي حاجة تانية زي <code dir="ltr">cache</code> و <code dir="ltr">matrix</code> و <code dir="ltr">secrets</code> لحد اللحظة اللي هنحتاجها فيها فعلاً!)</em></p>
+<hr>
+<h3>[00:10 – 00:16] 3 Quick Primers From Scratch (Git, YAML, Env &amp; SSH)</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 5: Git &amp; Pull Request Flow]</code></p>
+<p><strong>1) Git &amp; PR Flow (دقيقتين):</strong></p>
+<p>في الشركات محدش بيرفع على <code dir="ltr">main</code> مباشرة:</p>
+<ul>
+<li>بتعمل <strong>branch</strong> جديد (<code dir="ltr">git checkout -b feat/my-fix</code>).</li>
+<li>تعدل → <code dir="ltr">commit</code> → <code dir="ltr">push</code> على GitHub.</li>
+<li>تفتح <strong>Pull Request (PR)</strong>.</li>
+<li>الـ <strong>CI</strong> يشتغل ويفحص الكود.</li>
+<li>أول ما يبقى أخضر، بندوس <strong>Squash and merge</strong> فيدخل <code dir="ltr">main</code>.</li>
+<li>وللإصدارات الرسمية بنحط <strong><code dir="ltr">git tag v1.0.0</code></strong>.</li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 6: YAML Basics]</code></p>
+<p><strong>2) YAML Basics (دقيقتين):</strong></p>
+<p>ملفات GitHub Actions مش كود برمجة — دي إعدادات بسيطة بـ <strong>4 قواعد</strong>:</p>
+<ul>
+<li><strong>Key / Value</strong>: مسافة بعد النقطتين (<code dir="ltr">name: CI</code>).</li>
+<li><strong>Indentation</strong>: دايماً <strong>مسافتين (2 spaces)</strong> — <strong>ممنوع Tabs!</strong></li>
+<li><strong>Lists</strong>: أي قائمة بتبدأ بـ <code dir="ltr">- </code>.</li>
+<li><strong>Multiline</strong>: علامة <code dir="ltr">|</code> لما تحب تكتب أكتر من سطر أوامر.</li>
+<li><em>(تريك صغيرة: حط أرقام الإصدارات بين quotes زي <code dir="ltr">&quot;22&quot;</code> أو <code dir="ltr">&quot;3.10&quot;</code> عشان متتقرأش غلط!)</em></li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 7: Environment Variables &amp; SSH Keys]</code></p>
+<p><strong>3) Environment Variables و SSH (دقيقتين):</strong></p>
+<ul>
+<li><strong>Environment Variables</strong> (زي <code dir="ltr">PORT</code> و <code dir="ltr">APP_ENV</code>): بتخلي <strong>نفس الكود</strong> يشتغل محلياً وعلى staging وعلى production من غير ما تعدله. وملف <code dir="ltr">.env</code> عمره ما يدخل Git!</li>
+<li><strong>SSH Keys</strong> — افتكرها بـ <strong>القفل والمفتاح</strong>:</li>
+<li><strong>Public Key (<code dir="ltr">.pub</code>)</strong> = <strong>القفل</strong> اللي بنحطه على السيرفر.</li>
+<li><strong>Private Key</strong> = <strong>المفتاح</strong> اللي بنحطه متشفر في GitHub Secrets وممنوع يبان لأي حد!</li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 8: Master Architecture]</code></p>
+<p>دي الخريطة الكاملة اللي هنوصلها في آخر الساعتين — <strong>بس إحنا هنبنيها حتة حتة من أسهل خطوة خالص!</strong> يلا نفتح VS Code.</p>
+    </article>
+
+    <article class="chapter" id="ch-2">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 2 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-2">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 2 — Demo App Tour &amp; Hello Runner (<code dir="ltr">00:16 – 00:30</code>)</h2>
+<p><strong>Duration</strong>: ~14 minutes</p>
+<p><strong>Goal</strong>: Run the demo app locally, then write your very first 17-line GitHub Actions workflow <strong>from a blank file</strong> and watch it turn green live!</p>
+<p><strong>Assets</strong>: VS Code + Terminal + Browser (<code dir="ltr">localhost:3000</code>) + GitHub Actions tab</p>
+<hr>
+<h3>[00:16 – 00:22] Quick Tour of Our Demo App</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — package.json &amp; src/app.ts]</code></p>
+<p>قبل ما نكتب أي automation، لازم نفهم الـ app بتاعنا في 5 دقايق.</p>
+<p>عندنا مشروع صغير ولذيذ اسمه <strong><code dir="ltr">sprout-up-cicd-demo</code></strong> مبني بـ <strong>Node.js + TypeScript + Express</strong>.</p>
+<p>بص على الـ <code dir="ltr">scripts</code> في <code dir="ltr">package.json</code> — دي الأوامر اللي الـ CI هينادي عليها بالحرف:</p>
+<ul>
+<li><code dir="ltr">dev</code>: بتشغل السيرفر على جهازك بـ <code dir="ltr">tsx watch</code>.</li>
+<li><code dir="ltr">lint</code>: بتشغل <strong>ESLint</strong> تصطاد الأخطاء البسيطة.</li>
+<li><code dir="ltr">typecheck</code>: <code dir="ltr">tsc --noEmit</code> بتتأكد إن مفيش أخطاء Types.</li>
+<li><code dir="ltr">test</code>: بتشغل <strong>Vitest</strong> مرة واحدة (<code dir="ltr">vitest run</code> — خلي بالك: في الـ CI مش بنشغل watch mode عشان ميعلقش السيرفر!).</li>
+<li><code dir="ltr">build</code>: بتطلع الكود النهائي جوه فولدر <code dir="ltr">dist/</code>.</li>
+</ul>
+<p>وجوه <code dir="ltr">src/app.ts</code> عندنا:</p>
+<ul>
+<li><code dir="ltr">GET /</code>: صفحة Sprout Up بسيطة بتعرض حالة السيرفر والنسخة والكورسات.</li>
+<li><code dir="ltr">GET /health</code>: بترجع <code dir="ltr">{ status: 'ok', version, commit, environment }</code> — دي أهم endpoint عشان نتأكد بيها إن السيرفر صاحي بعد أي deploy.</li>
+<li><code dir="ltr">GET /api/courses</code> و <code dir="ltr">POST /api/courses</code>: API صغيرة معاها unit tests في <code dir="ltr">tests/validation.test.ts</code> و integration tests في <code dir="ltr">tests/app.test.ts</code>.</li>
+</ul>
+<p>يلا نجربهم محلياً الأول:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>npm ci
+npm run check
+npm run dev</code></pre></div>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — http://localhost:3000]</code></p>
+<p>جميل أوي — السيرفر شغال وبيقول <code dir="ltr">LOCAL</code> و <code dir="ltr">1.0.0-dev</code> و <code dir="ltr">✓ Healthy &amp; Ready</code>. نوقفه بـ <code dir="ltr">Ctrl+C</code>.</p>
+<hr>
+<h3>[00:22 – 00:30] Your First Workflow — Written Live From a Blank File!</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>دلوقتي بقى إحنا على أسهل درجة في السلم: <strong>هنكتب workflow صغيرة خالص من الصفر مفيهاش غير أمر <code dir="ltr">echo</code>!</strong> الهدف إنك تشوف بعينك إن GitHub Actions مفيهاش أي سحر.</p>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code Terminal]</code></p>
+<p>عشان <code dir="ltr">main</code> محمية (هنشوف إزاي في Chapter 4)، هنفتح branch تجريبية صغيرة:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git checkout -b demo/01-hello-workflow</code></pre></div>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — create a brand-new empty file .github/workflows/hello.yml]</code></p>
+<p>نكتب السطور دي بالراحة (مسافتين indentation، مفيش Tabs!):</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>name: Hello Sprout Up
+
+on:
+  push:
+    branches: [main, &quot;demo/**&quot;]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  greet:
+    name: Say Hello
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print greeting and runner info
+        run: |
+          echo &quot;Ahlan ya handasa from Sprout Up CI!&quot;
+          echo &quot;OS: $(uname -s -m)&quot;
+          echo &quot;Branch: ${GITHUB_REF_NAME}&quot;
+          echo &quot;Commit: ${GITHUB_SHA}&quot;</code></pre></div>
+<p>نقرأها سوا في 30 ثانية:</p>
+<ul>
+<li><code dir="ltr">name</code>: اسم الـ workflow في تاب Actions.</li>
+<li><code dir="ltr">on: push: branches: [main, &quot;demo/**&quot;]</code>: يشتغل أول ما نعمل push على <code dir="ltr">main</code> أو أي branch بتبدأ بـ <code dir="ltr">demo/</code>!</li>
+<li><code dir="ltr">workflow_dispatch</code>: بيظهرلك زرار تشغلها بيه يدوي.</li>
+<li><code dir="ltr">jobs: greet: runs-on: ubuntu-latest</code>: GitHub بيقوملك جهاز Linux فاضي، يشغل <code dir="ltr">steps</code>، وبعدين يمسحه!</li>
+<li><code dir="ltr">GITHUB_REF_NAME</code> و <code dir="ltr">GITHUB_SHA</code>: متغيرات GitHub جاهزة ليك أوتوماتيك.</li>
+</ul>
+<p>يلا نرفعها ونتفرج:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git add .github/workflows/hello.yml
+git commit -m &quot;demo: add first hello workflow from scratch&quot;
+git push -u origin demo/01-hello-workflow</code></pre></div>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub Actions tab -&gt; Hello Sprout Up -&gt; Say Hello]</code></p>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 8s — open the green step log]</span></p>
+<p>بص قدامك:</p>
+<ul>
+<li><code dir="ltr">Ahlan ya handasa from Sprout Up CI!</code></li>
+<li><code dir="ltr">OS: Linux x86_64</code></li>
+<li><code dir="ltr">Branch: demo/01-hello-workflow</code></li>
+<li>والـ <code dir="ltr">Commit</code> بتاعك بالظبط!</li>
+</ul>
+<p><strong>دي كل فكرة GitHub Actions حرفياً!</strong> ملف YAML بيشغّل أوامر على جهاز Linux نضيف في السحابة.</p>
+<p>نرجع على <code dir="ltr">main</code>:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git checkout main</code></pre></div>
+<p><em>(ونفس الملف محفوظ لكم في <code dir="ltr">.github-step-by-step/01-hello-workflow.yml</code>.)</em></p>
+<p>في Chapter 3، هناخد <strong>خطوة واحدة صغيرة بس</strong> فوق ده: بدل ما نطبع <code dir="ltr">echo</code>، هنخلي الـ runner ينزل الكود بتاعنا ويشغل <code dir="ltr">lint</code> و <code dir="ltr">test</code> و <code dir="ltr">build</code>!</p>
+    </article>
+
+    <article class="chapter" id="ch-3">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 3 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-3">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 3 — Baby CI: Just One Simple Job (<code dir="ltr">00:30 – 00:42</code>)</h2>
+<p><strong>Duration</strong>: ~12 minutes</p>
+<p><strong>Goal</strong>: Add only <strong>4 new lines</strong> of concept (<code dir="ltr">uses: actions/checkout</code>, <code dir="ltr">uses: actions/setup-node</code>, <code dir="ltr">npm ci</code>, <code dir="ltr">permissions: contents: read</code>) in <strong>one single linear job</strong> — no matrix, no caching, no parallel DAG yet!</p>
+<p><strong>Assets</strong>: VS Code (<code dir="ltr">.github-step-by-step/02-ci-lint-typecheck-test.yml</code>)</p>
+<hr>
+<h3>[00:30 – 00:34] Remember: The Runner Starts Completely Empty!</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>سؤال منطقي جداً: إحنا في <code dir="ltr">hello.yml</code> طبعنا <code dir="ltr">echo</code> بس. لو عايزين دلوقتي نشغل <code dir="ltr">npm test</code> على الـ runner… <strong>هل الكود بتاعنا أصلاً موجود على الجهاز ده؟</strong></p>
+<p><strong>لأ!</strong> الجهاز اللي GitHub بيدهولك فاضي تماماً — ولا فيه كودك، ولا حتى متثبت عليه النسخة اللي إنت عايزها من Node.js!</p>
+<p>فعشان نخليه يفحص مشروعنا، هنحتاج بس <strong>حاجتين جاهزين</strong> بنناديهم بكلمة <strong><code dir="ltr">uses:</code></strong> (بدل ما نكتب أوامر تثبيت بإيدينا):</p>
+<ol>
+<li><strong><code dir="ltr">actions/checkout@v7</code></strong>: بتعمل <code dir="ltr">git clone</code> لكودك جوه الـ runner.</li>
+<li><strong><code dir="ltr">actions/setup-node@v7</code></strong>: بتثبت Node.js 22 على الـ runner.</li>
+</ol>
+<hr>
+<h3>[00:34 – 00:42] Reading <code dir="ltr">02-ci-lint-typecheck-test.yml</code> Line by Line</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github-step-by-step/02-ci-lint-typecheck-test.yml]</code></p>
+<p>بص قد إيه الملف لسه صغير، نضيف، وبيتقرأ في 20 ثانية:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: &quot;22&quot;
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build</code></pre></div>
+<p>وقف عند <strong>3 نقط فقط</strong> في الملف ده — ومفيش غيرهم دلوقتي:</p>
+<ol>
+<li><strong>ضفنا <code dir="ltr">pull_request: branches: [main]</code></strong>: عشان أي حد يفتح PR، الفحص يشتغل <strong>قبل</strong> ما الكود يدخل <code dir="ltr">main</code>!</li>
+<li><strong>ضفنا <code dir="ltr">permissions: contents: read</code></strong>: بنقول لـ GitHub &quot;الـ CI ده بيقرأ الكود بس، مش محتاج صلاحية يكتب أو يعدل أي حاجة.&quot;</li>
+<li><strong>استخدمنا <code dir="ltr">npm ci</code> مش <code dir="ltr">npm install</code></strong> — <em>(أشهر سؤال إنترفيو!)</em>:</li>
+</ol>
+<ul>
+<li><code dir="ltr">npm install</code> ممكن تحدث إصدارات وتغير <code dir="ltr">package-lock.json</code>.</li>
+<li><code dir="ltr">npm ci</code> (Clean Install) بتمسح <code dir="ltr">node_modules</code> وتنزل <strong>بالحرف</strong> اللي مكتوب في <code dir="ltr">package-lock.json</code>، وأسرع وأضمن في الـ CI.</li>
+</ul>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>قف لحظة واحتفل بالملف ده!</p>
+<p><strong>الـ 35 سطر دول لوحدهم يغطوا حوالي 70% من احتياجات أي مشروع Junior أو Startup!</strong></p>
+<p>لو وقفت هنا وربطته بـ <code dir="ltr">main</code>، مشروعك بقى محمي أكتر من نص مشاريع التخرج اللي في السوق.</p>
+<p>بس قبل ما نصعّبه أو نحسنه بأي حاجة تانية… تعالوا الأول <strong>نجربه بإيدينا ونكسر test بالقصد</strong> عشان تشوف وهو بينقذك لايف!</p>
+    </article>
+
+    <article class="chapter" id="ch-4">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 4 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-4">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 4 — Branch Protection &amp; Breaking a Test on Purpose (<code dir="ltr">00:42 – 00:54</code>)</h2>
+<p><strong>Duration</strong>: ~12 minutes</p>
+<p><strong>Goal</strong>: Turn on <code dir="ltr">Protect main</code> and watch a real red PR block the <strong>Merge</strong> button, read the Vitest error log, fix it, and merge cleanly — <em>while CI is still easy to read!</em></p>
+<p><strong>Assets</strong>: GitHub Settings (Rulesets) + VS Code (<code dir="ltr">tests/validation.test.ts</code>) + Pull Requests tab</p>
+<hr>
+<h3>[00:42 – 00:46] Locking <code dir="ltr">main</code> With Branch Protection</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub Settings -&gt; Rules -&gt; Rulesets -&gt; Protect main]</code></p>
+<p>الـ CI من غير <strong>Branch Protection</strong> زي إشارة مرور من غير مخالفة! لو المبرمج شاف علامة <code dir="ltr">✗</code> حمراء وبرضه قدر يدوس <strong>Merge</strong> على <code dir="ltr">main</code>، يبقى معملناش حماية.</p>
+<p>إحنا فعّلنا Ruleset اسمها <strong><code dir="ltr">Protect main</code></strong> (<code dir="ltr">Active</code>) على الـ default branch (<code dir="ltr">main</code>):</p>
+<ul>
+<li><strong>Require a pull request before merging</strong> <em>(خلينا Required approvals على <code dir="ltr">0</code> عشان التسجيل الفردي؛ في الشركات بتكون <code dir="ltr">1</code> أو <code dir="ltr">2</code>!)</em></li>
+<li><strong>Require status checks to pass</strong> → اخترنا الـ checks بتاعت <code dir="ltr">ci.yml</code> وفعّلنا <strong>Require branches to be up to date before merging</strong>.</li>
+<li><strong>Block force pushes</strong> + <strong>Restrict deletions</strong>.</li>
+</ul>
+<p><em>(ملاحظة مهمة: لازم الـ workflow تشتغل مرة واحدة الأول عشان أسماء الـ checks تظهرلك في البحث!)</em></p>
+<hr>
+<h3>[00:46 – 00:51] Live Demo — Breaking One Test on Purpose!</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code Terminal &amp; tests/validation.test.ts]</code></p>
+<p>دلوقتي أمتع لحظة في الجزء الأول: <strong>هنبوظ test بإيدينا</strong> عشان نشوف الـ CI بتمسكنا إزاي!</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git checkout -b feat/broken-test</code></pre></div>
+<p>نفتح <code dir="ltr">tests/validation.test.ts</code>، وفي أول test بتاع <code dir="ltr">slugifyTitle</code> نغيّر النتيجة المتوقعة لـ <strong><code dir="ltr">'ci-cd-WRONG'</code></strong>.</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git add tests/validation.test.ts
+git commit -m &quot;test: intentionally break slugify assertion for CI demo&quot;
+git push -u origin feat/broken-test</code></pre></div>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub -&gt; Pull Requests -&gt; Create pull request]</code></p>
+<p>نفتح PR رايحة على <code dir="ltr">main</code> <em>(خد بالك من الـ checklist اللي ظهرت لوحدها — جاية من <code dir="ltr">.github/pull_request_template.md</code>!)</em> وندوس <strong>Create pull request</strong>.</p>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 10s — wait for red X to appear and Merge button to lock]</span></p>
+<p><strong>بص قدامك!</strong></p>
+<ul>
+<li>علامة <code dir="ltr">✗</code> حمراء!</li>
+<li>وزرار <strong>Merge pull request</strong> <strong>مقفول تماماً!</strong></li>
+</ul>
+<p><em>(إزاي تقرأ الـ error log زي مهندس شاطر؟ متعملش scroll عشوائي!)</em></p>
+<p>اضغط <strong>Details</strong> جنب الفشل ← افتح أول خطوة حمراء ← <strong>Vitest</strong> بيقولك بالحرف:</p>
+<ul>
+<li><code dir="ltr">Expected: &quot;ci-cd-WRONG&quot;</code></li>
+<li><code dir="ltr">Received: &quot;ci-cd-with-github-actions&quot;</code></li>
+<li>في <code dir="ltr">tests/validation.test.ts:6</code>.</li>
+</ul>
+<hr>
+<h3>[00:51 – 00:54] Fixing &amp; Merging Safely</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — restore tests/validation.test.ts]</code></p>
+<p>نرجع السطر 6 لـ <code dir="ltr">'ci-cd-with-github-actions'</code> ونعمل push على <strong>نفس الـ branch</strong> (مش بنقفل الـ PR!):</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git add tests/validation.test.ts
+git commit -m &quot;fix: restore expected slugifyTitle assertion&quot;
+git push</code></pre></div>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 10s — watch checks turn green and Merge unlock]</span></p>
+<p>كل حاجة قلبت <strong>أخضر</strong> وزرار <strong>Squash and merge</strong> فتح! ندمج ← نمسح الـ branch ← نرجع على <code dir="ltr">main</code>:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git checkout main
+git pull</code></pre></div>
+<p><strong>دلوقتي إنت شوفت الـ CI الحقيقية بتحميك بإيدك!</strong></p>
+<p>في Chapter 5 بقى، هنسأل سؤال طبيعي جداً: <em>&quot;إيه اللي هيضايقنا لما 10 مبرمجين يشتغلوا على الـ CI البسيطة دي كل يوم؟&quot;</em> — ونصلح كل مشكلة <strong>بميزة واحدة صغيرة في المرة!</strong></p>
+    </article>
+
+    <article class="chapter" id="ch-5">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 5 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-5">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 5 — Upgrade CI: One Pain → One Fix (<code dir="ltr">00:54 – 01:08</code>)</h2>
+<p><strong>Duration</strong>: ~14 minutes</p>
+<p><strong>Goal</strong>: Turn the simple 1-job CI (<code dir="ltr">02</code>) into our production CI (<code dir="ltr">ci.yml</code>) by solving <strong>5 real pains one at a time</strong> — zero overwhelm!</p>
+<p><strong>Assets</strong>: <code dir="ltr">docs/slides.html</code> (Slide 9) + VS Code (<code dir="ltr">03-ci-caching-and-matrix.yml</code> → <code dir="ltr">.github/workflows/ci.yml</code>) + GitHub Actions tab</p>
+<hr>
+<h3>[00:54 – 01:06] Solving 5 Real Pains, One Line at a Time</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 9: Caching, Parallel Jobs &amp; Matrix Strategy]</code></p>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — compare 02-ci-lint-typecheck-test.yml side by side with .github/workflows/ci.yml]</code></p>
+<p>تخيل دلوقتي إن مشروعك كبر وبقى شغال عليه 10 مبرمجين. النسخة البسيطة (<code dir="ltr">02</code>) لسه شغالة تمام — <strong>بس هتظهرلك 5 مضايقات.</strong> تعالوا نحل واحدة واحدة!</p>
+<h4>Pain #1: &quot;كل مرة <code dir="ltr">npm ci</code> بينزل كل الـ packages من الإنترنت!&quot;</h4>
+<p><strong>Fix (سطر واحد!):</strong> <strong><code dir="ltr">cache: npm</code></strong> جوه <code dir="ltr">actions/setup-node@v7</code>:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>- uses: actions/setup-node@v7
+  with:
+    node-version: &quot;22&quot;
+    cache: npm</code></pre></div>
+<p>GitHub بيحفظ <code dir="ltr">~/.npm</code> مربوطة بـ <code dir="ltr">package-lock.json</code>. أول run تبقى <strong>cache miss</strong>، وأي run بعدها تبقى <strong>cache hit</strong> وتخلص أسرع بكتير!</p>
+<h4>Pain #2: &quot;ليه نستنى <code dir="ltr">lint</code> يخلص عشان <code dir="ltr">test</code> يبدأ؟!&quot;</h4>
+<p><strong>Fix:</strong> نقسم الـ job الواحدة لـ <strong>jobs مستقلة</strong> (<code dir="ltr">lint-and-typecheck</code>, <code dir="ltr">test-matrix</code>) فتشتغل <strong>parallel في نفس الوقت</strong>!</p>
+<p>ونخلي <code dir="ltr">build</code> تستناهم بكلمة <strong><code dir="ltr">needs:</code></strong>:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>  build:
+    needs: [lint-and-typecheck, test-matrix]</code></pre></div>
+<p>كده <code dir="ltr">build</code> متشتغلش وتضيع وقت لو <code dir="ltr">lint</code> أو <code dir="ltr">test</code> فشل أصلاً!</p>
+<h4>Pain #3: &quot;زميلي شغال Node 20 والسيرفر Node 22!&quot;</h4>
+<p><strong>Fix:</strong> <strong><code dir="ltr">matrix:</code></strong>:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [&quot;20&quot;, &quot;22&quot;]</code></pre></div>
+<p>GitHub يشغّل نسختين في نفس الوقت — واحدة Node 20 وواحدة Node 22! وخلي <strong><code dir="ltr">fail-fast: false</code></strong> عشان لو واحدة فشلت، التانية تكمل وتشوف النتيجتين بدل ما تخبي عليك!</p>
+<h4>Pain #4: &quot;عملت 3 pushes ورا بعض وضيّعت دقايق في runs قديمة!&quot;</h4>
+<p><strong>Fix:</strong> <strong><code dir="ltr">concurrency:</code></strong>:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true</code></pre></div>
+<p>أي push جديدة على نفس الـ PR تلغي الـ run القديمة وتسيب الأخيرة بس! <em>(وخلي بالك: لما نروح للـ <strong>Deploy</strong> في Chapter 8، هنعكسها ونخليها <code dir="ltr">false</code> عشان ممنوع نقطع deploy في النص!)</em></p>
+<h4>Pain #5: &quot;عايز أنزل تقرير الـ coverage أو فولدر <code dir="ltr">dist/</code> بعد ما الـ runner يتمسح!&quot;</h4>
+<p><strong>Fix:</strong> <strong><code dir="ltr">actions/upload-artifact@v7</code></strong> مع <code dir="ltr">retention-days: 7</code>:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">yaml</span><pre><code>- uses: actions/upload-artifact@v7
+  if: matrix.node-version == '22'
+  with:
+    name: coverage-report-node-22
+    path: coverage/
+    retention-days: 7</code></pre></div>
+<p><em>(وسطرين bonus في 30 ثانية: <strong><code dir="ltr">timeout-minutes: 5</code></strong> عشان job معلّقة متاكلش الرصيد 6 ساعات، و job اسمها <strong><code dir="ltr">dependency-audit</code></strong> بتشغل <code dir="ltr">npm audit --omit=dev --audit-level=high</code>!)</em></p>
+<hr>
+<h3>[01:06 – 01:08] Seeing the Real CI Graph Live!</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub Actions tab -&gt; latest green CI run]</code></p>
+<p>شوفوا الجمال بعد ما فهمنا كل حتة لوحدها — <strong>مبقتش مرعبة خالص، صح؟</strong></p>
+<ul>
+<li><code dir="ltr">Lint &amp; Typecheck</code> + <code dir="ltr">Test (Node 20)</code> + <code dir="ltr">Test (Node 22)</code> + <code dir="ltr">Dependency Audit</code> شغالين parallel جنب بعض!</li>
+<li>والأسهم متجمعة رايحة لـ <strong><code dir="ltr">Build TypeScript</code></strong>!</li>
+<li>وتحت في الصفحة <strong>Artifacts</strong> جاهزة للتحميل (<code dir="ltr">coverage-report-node-22</code> و <code dir="ltr">dist-bundle</code>).</li>
+<li>وكله خلص في حوالي <strong>45 ثانية</strong>!</li>
+</ul>
+<p>دلوقتي الـ <strong>CI</strong> بقت 10/10. يلا نبدأ نص التاني من الكورس: <strong>إزاي نجهز الـ app عشان يشتغل في أي مكان بـ Docker!</strong></p>
+    </article>
+
+    <article class="chapter" id="ch-6">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 6 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-6">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 6 — Basic Docker &amp; GHCR (<code dir="ltr">01:08 – 01:22</code>)</h2>
+<p><strong>Duration</strong>: ~14 minutes</p>
+<p><strong>Goal</strong>: Explain Docker packaging simply (<strong>2-stage idea first</strong>, <code dir="ltr">.dockerignore</code>, <code dir="ltr">USER node</code>), immutable <code dir="ltr">sha-</code> tags vs <code dir="ltr">:latest</code>, and push to <strong>GHCR</strong> (<code dir="ltr">04-docker-build-ghcr.yml</code>) — saving the 3-stage Trivy hardening twist for Chapter 7 so it feels totally natural!</p>
+<p><strong>Assets</strong>: <code dir="ltr">docs/slides.html</code> (Slide 10) + VS Code (<code dir="ltr">.dockerignore</code>, <code dir="ltr">.github-step-by-step/04-docker-build-ghcr.yml</code>) + GitHub Packages tab</p>
+<hr>
+<h3>[01:08 – 01:12] Why Docker? (&quot;Build Once, Deploy Anywhere&quot;)</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>الـ CI دلوقتي تمام. طب ليه مانبعتش الكود نفسه على السيرفر ونقول <code dir="ltr">npm install &amp;&amp; npm run build &amp;&amp; npm start</code> وخلاص؟</p>
+<p>تخيل:</p>
+<ul>
+<li>ممكن جهازك Node 22 والسيرفر Node 18.</li>
+<li>ممكن الإنترنت يقطع أو package تتحدث وقت الـ deploy.</li>
+<li>والرجوع للنسخة القديمة هيبقى بطيء وخطير.</li>
+</ul>
+<p>الفكرة البسيطة في <strong>Docker</strong>: بنحط الكود + Node + الـ dependencies جوه &quot;صندوق&quot; واحد مختوم اسمه <strong>Docker image</strong>، بيتبني <strong>مرة واحدة</strong>، ويشتغل في أي مكان بنفس الشكل!</p>
+<hr>
+<h3>[01:12 – 01:17] The Simple 2-Stage Dockerfile Concept</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 10: Multi-Stage Docker + Immutable Tags]</code></p>
+<p>فكرة الـ <strong>multi-stage Dockerfile</strong> أسهل مما تتخيل — اعتبرها <strong>مرحلتين</strong>:</p>
+<ol>
+<li><strong>Stage 1 (<code dir="ltr">builder</code>)</strong>: فيها كل أدوات البناء (<code dir="ltr">typescript</code>, <code dir="ltr">vitest</code>, <code dir="ltr">eslint</code>). بتعمل <code dir="ltr">npm ci</code> وبعدين <code dir="ltr">npm run build</code> وتطلع فولدر <code dir="ltr">dist/</code>.</li>
+<li><strong>Stage 2 (<code dir="ltr">runner</code>)</strong>: تاخد <strong>بس</strong> <code dir="ltr">dist/</code> و <code dir="ltr">public/</code> والـ production dependencies (<code dir="ltr">npm ci --omit=dev</code>).</li>
+</ol>
+<p><em>(ملحوظة صغيرة بتفرق: بنعمل <code dir="ltr">COPY package.json package-lock.json</code> و <code dir="ltr">RUN npm ci</code> <strong>قبل</strong> <code dir="ltr">COPY src</code> عشان Docker يستخدم الـ cache لو مغيرناش الـ packages!)</em></p>
+<p>ومعاه <strong>3 أساسيات بسيطة</strong>:</p>
+<ul>
+<li><strong><code dir="ltr">.dockerignore</code></strong>: تمنع <code dir="ltr">.git</code> و <code dir="ltr">node_modules</code> و <code dir="ltr">.env</code> والمفاتيح إنهم يدخلوا الـ image أصلاً!</li>
+<li><strong><code dir="ltr">USER node</code></strong>: متشغلش الـ container بـ <code dir="ltr">root</code> — استخدم الـ <code dir="ltr">node</code> user العادي.</li>
+<li><strong><code dir="ltr">HEALTHCHECK</code></strong>: Docker بيسأل <code dir="ltr">/health</code> كل 15 ثانية إن الـ app صاحي.</li>
+</ul>
+<p><em>(وفي Chapter 7 كمان 5 دقايق، هنشوف مفاجأة حصلت مع Trivy خلتنا نعمل stage تالتة — هتتفاجئ من قد إيه هي بسيطة ومنطقية!)</em></p>
+<hr>
+<h3>[01:17 – 01:22] Pushing Immutable Images to GHCR (<code dir="ltr">04-docker-build-ghcr.yml</code>)</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github-step-by-step/04-docker-build-ghcr.yml]</code></p>
+<p>بنرفع الصورة فين؟ على <strong>GHCR (GitHub Container Registry)</strong> — جوه GitHub نفسه ومجاني للـ public repos ومش محتاج أكونت خارجي (بيستخدم <code dir="ltr">GITHUB_TOKEN</code> الجاهز!).</p>
+<p>بص على <strong>3 سطور مهمة بس</strong>:</p>
+<ol>
+<li><strong><code dir="ltr">permissions: packages: write</code></strong>: عشان الـ job دي بس تقدر ترفع الصورة.</li>
+<li><strong>حول اسم الـ repo لـ lowercase (<code dir="ltr">tr '[:upper:]' '[:lower:]'</code>)</strong>: عشان Docker بيرفض الحروف الكبيرة في أسماء الصور!</li>
+<li><strong>Immutable tag (<code dir="ltr">sha-abc1234</code>) مش <code dir="ltr">:latest</code> بس!</strong></li>
+</ol>
+<ul>
+<li><code dir="ltr">:latest</code> بتتنقل كل ما ترفع نسخة جديدة — لو احتجت ترجع للقديمة مش هتلاقيها!</li>
+<li><code dir="ltr">sha-abc1234</code> ثابتة للأبد: دايماً بتشاور على نفس الكود بالظبط!</li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub repo -&gt; Packages tab]</code></p>
+<p>بصوا على تاب <strong>Packages</strong> — الصورة مرفوعة فعلاً بـ <code dir="ltr">sha-</code> tag و <code dir="ltr">staging-latest</code>!</p>
+<p>دلوقتي سؤال بسيط جداً: <strong>قبل ما نرفع الصورة دي لأي سيرفر… إزاي نطمن إنها مفيهاش ثغرات أمنية؟</strong> يلا على Chapter 7!</p>
+    </article>
+
+    <article class="chapter" id="ch-7">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 7 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-7">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 7 — Security: Trivy, the 3-Stage Fix, CodeQL &amp; Dependabot (<code dir="ltr">01:22 – 01:36</code>)</h2>
+<p><strong>Duration</strong>: ~14 minutes</p>
+<p><strong>Goal</strong>: Add security <strong>without intimidation</strong> — watch Trivy catch 39 real CVEs, see why the <strong>3-stage <code dir="ltr">Dockerfile</code></strong> solves them cleanly, check CodeQL &amp; real Dependabot PRs, and memorize 3 easy rules!</p>
+<p><strong>Assets</strong>: <code dir="ltr">docs/slides.html</code> (Slide 11) + VS Code (<code dir="ltr">05-security-trivy.yml</code>, <code dir="ltr">Dockerfile</code>, <code dir="ltr">codeql.yml</code>, <code dir="ltr">dependabot.yml</code>) + GitHub PRs (#1, #2, #3) &amp; Security tab</p>
+<hr>
+<h3>[01:22 – 01:28] Trivy Caught 39 CVEs — The &quot;Aha!&quot; Moment for 3-Stage Docker</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 11: 4 Security Habits Every Team Expects]</code></p>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github-step-by-step/05-security-trivy.yml]</code></p>
+<p>أول أداة أمان عندنا هي <strong>Trivy</strong> — بتفحص الـ Docker image <strong>قبل</strong> ما نرفعها على GHCR (<code dir="ltr">load: true, push: false</code>).</p>
+<ul>
+<li><code dir="ltr">exit-code: &quot;1&quot;</code>: بتوقف الـ pipeline لو لقت ثغرة!</li>
+<li><code dir="ltr">severity: CRITICAL,HIGH</code>: بنركز على الخطير بس.</li>
+<li><code dir="ltr">ignore-unfixed: true</code>: بنركز على الثغرات اللي ليها حل فعلاً.</li>
+</ul>
+<p><strong>ودلوقتي القصة الحقيقية اللي حصلت معانا في تجهيز الكورس:</strong></p>
+<p>أول مرة شغلنا Trivy على صورة 2-stage عادية، الـ pipeline <strong>فشلت</strong> وطلعت <strong>39 ثغرة Critical/High</strong>!</p>
+<p>بس لما فتحنا التقرير اتفاجئنا:</p>
+<ul>
+<li><strong>الكود والـ <code dir="ltr">node_modules</code> بتوعنا: 0 ثغرات!</strong></li>
+<li><strong>36 ثغرة</strong> كانوا جوه <code dir="ltr">npm</code> اللي جاية متثبتة مع <code dir="ltr">node:22-alpine</code>!</li>
+<li>و <strong>3 ثغرات</strong> كانوا في packages قديمة جوه <strong>Alpine 3.25.1</strong> نفسها!</li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open the real Dockerfile]</code></p>
+<p>بص الحل البسيط والذكي اللي خلانا <strong>منضعفش Trivy</strong>:</p>
+<ol>
+<li>فصلنا <code dir="ltr">npm ci --omit=dev</code> في stage صغيرة اسمها <strong><code dir="ltr">deps</code></strong>.</li>
+<li>في الـ <strong><code dir="ltr">runner</code></strong> (Stage 3):</li>
+</ol>
+<ul>
+<li>عملنا <strong><code dir="ltr">apk upgrade --no-cache</code></strong> → صلّحت الـ 3 ثغرات بتاعة Alpine!</li>
+<li>وشيلنا <code dir="ltr">npm</code> / <code dir="ltr">npx</code> / <code dir="ltr">corepack</code> / <code dir="ltr">yarn</code> خالص (<code dir="ltr">rm -rf ...</code>) لإن السيرفر بيشغل <code dir="ltr">node dist/server.js</code> ومش محتاج package manager جواه أصلاً!</li>
+</ul>
+<ol>
+<li>وبعد التعديل ده؟ <strong>Trivy عدت 100% خضراء!</strong> <em>(وبس كده — دلوقتي الـ 3-stage Dockerfile بقت منطقية جداً وسهلة!)</em></li>
+</ol>
+<hr>
+<h3>[01:28 – 01:33] CodeQL (2 Min) &amp; Live Dependabot PRs</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github/workflows/codeql.yml]</code></p>
+<p>تاني أداة: <strong>CodeQL</strong>.</p>
+<p>Trivy بتفحص الـ Docker image. <strong>CodeQL بتقرأ كود TypeScript بتاعك إنت</strong> وتدور على أخطاء أمنية (زي command injection أو path traversal). ملف صغير خالص وبيشتغل أسبوعياً كمان (<code dir="ltr">cron: &quot;0 4 * * 1&quot;</code>), ومجاني للـ public repos!</p>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github/dependabot.yml]</code></p>
+<p>تالت أداة: <strong>Dependabot</strong>.</p>
+<p>بتفتحلك Pull Requests أوتوماتيك كل أسبوع لتحديث <code dir="ltr">npm</code> و <code dir="ltr">github-actions</code> و <code dir="ltr">docker</code>.</p>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub repo -&gt; Pull Requests tab (#1, #2, #3)]</code></p>
+<p>بص على الإثبات الحي في الـ repo بتاعنا دلوقتي:</p>
+<ul>
+<li><strong>PR #2</strong> (<code dir="ltr">appleboy/ssh-action</code> <code dir="ltr">1.2.3</code> → <code dir="ltr">1.2.5</code>): <strong>CI + CodeQL خضر ✅</strong> — patch آمنة!</li>
+<li><strong>PR #3</strong> (تحديثات major لـ <code dir="ltr">vitest</code>/<code dir="ltr">eslint</code>): <strong>CI حمراء ❌</strong> — وده بالظبط ليه <strong>عمرك ما تعمل auto-merge من غير ما الـ CI توافق!</strong></li>
+<li><strong>PR #1</strong> (<code dir="ltr">node:22-alpine</code> → <code dir="ltr">26-alpine</code>): تحديث runtime كبير لازم يتجرب الأول.</li>
+</ul>
+<hr>
+<h3>[01:33 – 01:36] 3 Simple Rules (+ 1 Senior Bonus Tip)</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>احفظ بس <strong>3 قواعد بسيطة</strong>:</p>
+<ol>
+<li><strong><code dir="ltr">permissions: contents: read</code></strong> فوق كل workflow — وافتح <code dir="ltr">packages: write</code> بس على الـ job اللي محتاجاه.</li>
+<li><strong>إياك تحط بيانات جاية من المستخدم (<code dir="ltr">${{ github.event.pull_request.title }}</code>) جوه <code dir="ltr">run:</code> مباشرة!</strong> مررها عن طريق <code dir="ltr">env:</code> الأول عشان تمنع الـ script injection.</li>
+<li><strong>الـ Secrets عمرها ما تدخل Git</strong> (لا <code dir="ltr">.env</code> ولا مفاتيح SSH).</li>
+</ol>
+<p><em>(Bonus نصيحة للناس اللي عايزة مستوى Senior: في 2026 حصلت حادثة supply-chain على tags بتاعة <code dir="ltr">trivy-action</code> نفسها — عشان كده الفرق الكبيرة في البنوك بتثبت الـ actions بـ <strong>commit SHA كامل</strong> بدل <code dir="ltr">@vX</code>!)</em></p>
+<p>يلا بقى للجزء الممتع أوي: <strong>نرفع الـ app لايف على السيرفر (<code dir="ltr">altare</code>) ونشوفها في المتصفح!</strong></p>
+    </article>
+
+    <article class="chapter" id="ch-8">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 8 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-8">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 8 — Live Deploy: Staging → Approve → Production (<code dir="ltr">01:36 – 01:50</code>)</h2>
+<p><strong>Duration</strong>: ~14 minutes</p>
+<p><strong>Goal</strong>: Explain live deployment simply first (<em>upload → restart → healthcheck</em>), watch <strong>Staging <code dir="ltr">:28816</code></strong> and <strong>Production <code dir="ltr">:26436</code></strong> side by side, click <strong>Approve</strong>, and <em>only then</em> explain the symlink trick that makes rollbacks instant!</p>
+<p><strong>Assets</strong>: GitHub Settings (Secrets &amp; Environments) + VS Code (<code dir="ltr">.github/workflows/cd.yml</code>, <code dir="ltr">scripts/deploy-node-release.sh</code>) + Actions tab + Live Browser (<code dir="ltr">:28816</code> &amp; <code dir="ltr">:26436</code>)</p>
+<hr>
+<h3>[01:36 – 01:39] The Simple Mental Model First</h3>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>إنسى أي تفاصيل معقدة دلوقتي. عملية الـ <strong>Deploy</strong> على السيرفر عبارة عن <strong>3 خطوات بس</strong>:</p>
+<ol>
+<li>نبعت النسخة الجاهزة (<code dir="ltr">release.tar.gz</code>) للسيرفر بـ SSH.</li>
+<li>نوقف النسخة القديمة ونشغل الجديدة.</li>
+<li>نخبط على <strong><code dir="ltr">/health</code></strong> نتأكد إنها صاحية وبترد <code dir="ltr">&quot;status&quot;:&quot;ok&quot;</code>!</li>
+</ol>
+<p><em>(وملاحظة صريحة ومفيدة عن السيرفر بتاعنا <code dir="ltr">altare</code>: ده <strong>Altare Sandbox</strong> من غير صلاحية تشغيل Docker daemon جواه. فعملنا أحسن حل عملي: الـ <strong>CI</strong> على GitHub لسه بيبني ويفحص ويرفع الـ <strong>Docker image</strong> على GHCR، والـ <strong>CD</strong> بيشغّل النسخة الجاهزة من Node مباشرة على <code dir="ltr">altare</code>! ولو إنت مأجر VPS كامل بـ Docker زي Hetzner أو DigitalOcean، هتلاقي <code dir="ltr">scripts/deploy-remote.sh</code> جاهز ليك في الـ repo!)</em></p>
+<hr>
+<h3>[01:39 – 01:43] Secrets &amp; Environments on GitHub</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub Settings -&gt; Secrets and variables -&gt; Actions]</code></p>
+<p>حطينا بيانات الاتصال في <strong>Secrets</strong> (بـ dedicated deploy key مش مفتاحك الشخصي!):</p>
+<ul>
+<li><code dir="ltr">SSH_HOST</code>: <code dir="ltr">nl-ams05.altare.global</code></li>
+<li><code dir="ltr">SSH_USER</code>: <code dir="ltr">root</code></li>
+<li><code dir="ltr">SSH_PORT</code>: <code dir="ltr">26433</code></li>
+<li><code dir="ltr">SSH_PRIVATE_KEY</code>: المفتاح الخاص بتاع الـ deploy</li>
+<li>Variable <code dir="ltr">PUBLIC_APP_URL</code>: <code dir="ltr">http://nl-ams05.altare.global:26436</code></li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — GitHub Settings -&gt; Environments]</code></p>
+<p>وعندنا بيئتين لايف في المتصفح:</p>
+<ul>
+<li><strong><code dir="ltr">staging</code></strong> (<code dir="ltr">http://nl-ams05.altare.global:28816</code>): تتحدث أوتوماتيك مع كل merge على <code dir="ltr">main</code>!</li>
+<li><strong><code dir="ltr">production</code></strong> (<code dir="ltr">http://nl-ams05.altare.global:26436</code>): عليها <strong><code dir="ltr">Required reviewers</code></strong> (أنا) — يعني <strong>لازم أدوس Approve الأول!</strong></li>
+</ul>
+<p><em>(فاكر؟ لازم <code dir="ltr">concurrency: cancel-in-progress: false</code> في <code dir="ltr">cd.yml</code> عشان ممنوع نقطع deploy في نصها! وكمان في خطوة <code dir="ltr">notify</code> خلينا <code dir="ltr">if: env.DISCORD_WEBHOOK_URL != ''</code> على مستوى الـ step مش الـ job — دي قاعدة في GitHub Actions!)</em></p>
+<hr>
+<h3>[01:43 – 01:48] Live Side-by-Side Deploy!</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — Actions tab (CD) + two tabs: :28816 and :26436]</code></p>
+<p>اعمل تعديل صغير واضح في <code dir="ltr">src/data/courses.ts</code> (مثلاً ضيف كورس جديد) وادخله على <code dir="ltr">main</code> عن طريق PR.</p>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 15s — watch Build, Scan &amp; Push finish, then Deploy to Staging turn green]</span></p>
+<p><strong>وقف هنا وشوف المنظر الرهيب ده:</strong></p>
+<ul>
+<li><strong>تاب Staging (<code dir="ltr">:28816</code>)</strong>: اتحدثت لوحدها وبتقول <strong><code dir="ltr">STAGING</code></strong> والـ <strong>SHA الجديد</strong>!</li>
+<li><strong>تاب Production (<code dir="ltr">:26436</code>)</strong>: <strong>لسه على النسخة القديمة!</strong> لإن <code dir="ltr">Deploy to Production</code> واقفة <strong>صفراء (Waiting for approval)</strong>!</li>
+</ul>
+<p>نضغط <strong><code dir="ltr">Review deployments</code></strong> ← نعلم على <strong><code dir="ltr">production</code></strong> ← <strong><code dir="ltr">Approve and deploy</code></strong>!</p>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 15s — wait for Deploy to Production to finish green]</span></p>
+<p>نعمل Refresh لتـاب <strong>Production (<code dir="ltr">:26436</code>)</strong>… <strong>أهيه لايف قدامكم على الإنترنت!</strong></p>
+<hr>
+<h3>[01:48 – 01:50] Why We Put Each Release in Its Own Folder (Symlink Trick)</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — briefly show the folder tree &amp; scripts/deploy-node-release.sh]</code></p>
+<p>سؤال سريع في دقيقتين: بدل ما نمسح الملفات القديمة كل deploy، سكريبت <code dir="ltr">scripts/deploy-node-release.sh</code> بيعمل حركة ذكية جداً:</p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">text</span><pre><code>/opt/sprout-up/production/
+  releases/
+    sha-fa25cb3/
+    sha-65d849a/
+  current  -&gt; releases/sha-65d849a
+  previous -&gt; releases/sha-fa25cb3</code></pre></div>
+<p>كل نسخة بتفضل محفوظة في فولدرها المستقل! فلو <strong><code dir="ltr">/health</code></strong> فشلت بعد أي deploy:</p>
+<ul>
+<li>السكريبت <strong>بيرجع <code dir="ltr">current</code> لـ <code dir="ltr">previous</code> لوحده فوراً (Auto-Rollback)</strong>، ويشغّل النسخة القديمة، ويخلي الـ GitHub Action حمراء عشان يوصلك إنذار!</li>
+<li>ولو إحنا حبينا نرجع بإيدينا بعد شوية؟ <strong>بياخد ثانيتين!</strong></li>
+</ul>
+<p>وده اللي هنشوفه لايف حالاً في Chapter 9 الأخير!</p>
+    </article>
+
+    <article class="chapter" id="ch-9">
+      <div class="chapter-top">
+        <span class="chapter-badge">Chapter 9 / 9</span>
+        <label class="done-toggle">
+          <input type="checkbox" data-done="ch-9">
+          <span>قريته</span>
+        </label>
+      </div>
+      <h2>Chapter 9 — SemVer Releases, 1-Click Rollback, Alerts &amp; Wrap-Up (<code dir="ltr">01:50 – 02:02</code>)</h2>
+<p><strong>Duration</strong>: ~12 minutes</p>
+<p><strong>Goal</strong>: Ship <code dir="ltr">v1.0.0</code> → <code dir="ltr">v1.1.0</code>, receive Discord alert, roll back in seconds, tease Reusable Workflows as a next step, and close with fresh-grad career tips!</p>
+<p><strong>Assets</strong>: <code dir="ltr">docs/slides.html</code> (Slides 12 &amp; 13) + VS Code (<code dir="ltr">release.yml</code>, <code dir="ltr">rollback.yml</code>, <code dir="ltr">reusable-node-ci.yml</code>) + GitHub Releases/Actions + Discord + Live Browser (<code dir="ltr">:26436</code>)</p>
+<hr>
+<h3>[01:50 – 01:54] SemVer Releases (<code dir="ltr">v1.0.0</code> → <code dir="ltr">v1.1.0</code>)</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 12: SemVer Tags &amp; 30-Second Rollbacks]</code></p>
+<p>الفرق مش بتقول للعملاء &quot;رفعنا <code dir="ltr">sha-65d849a</code>.&quot; بنستخدم <strong>SemVer</strong>: <strong><code dir="ltr">vMAJOR.MINOR.PATCH</code></strong>:</p>
+<ul>
+<li><code dir="ltr">PATCH</code> (<code dir="ltr">1.0.1</code>): تصليح bug.</li>
+<li><code dir="ltr">MINOR</code> (<code dir="ltr">1.1.0</code>): feature جديدة متوافقة مع القديم.</li>
+<li><code dir="ltr">MAJOR</code> (<code dir="ltr">2.0.0</code>): تغيير جذري ممكن يكسر القديم.</li>
+</ul>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — open .github/workflows/release.yml]</code></p>
+<p>ملف <code dir="ltr">release.yml</code> بيشتغل أول ما تعمل push لأي tag بشكل <code dir="ltr">v*.*.*</code>:</p>
+<ol>
+<li>بيبني الـ Docker image ويرفعها على GHCR بـ tags: <code dir="ltr">1.0.0</code> و <code dir="ltr">1.0</code> و <code dir="ltr">latest</code>.</li>
+<li>بيبني <code dir="ltr">sprout-up-v1.0.0.tar.gz</code> ويفتح <strong>GitHub Release</strong> رسمية مع <strong>auto-generated release notes</strong> ومرفق الـ <code dir="ltr">.tar.gz</code>!</li>
+<li>وبعد الـ approval ينزلها على <strong><code dir="ltr">http://nl-ams05.altare.global:26436</code></strong>.</li>
+</ol>
+<p>يلا نجرب <code dir="ltr">v1.0.0</code> ← نضيف <code dir="ltr">&quot;Kubernetes 101&quot;</code> في <code dir="ltr">src/data/courses.ts</code> ← ونجرب <code dir="ltr">v1.1.0</code>:</p>
+<p class="cue-row"><span class="cue cue-command" dir="ltr">[COMMAND]</span></p>
+<div class="code-wrap" dir="ltr"><span class="code-lang">bash</span><pre><code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0
+# (بعد ما تخلص وتوافق عليها، ضيف كورس Kubernetes 101 عن طريق PR، وبعدين:)
+git tag v1.1.0 &amp;&amp; git push origin v1.1.0</code></pre></div>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 15s — approve production, refresh :26436 to show v1.1.0 + Kubernetes 101]</span></p>
+<p>أهي على بورت <code dir="ltr">26436</code>: <strong><code dir="ltr">v1.1.0</code></strong> وكورس <strong><code dir="ltr">Kubernetes 101</code></strong> ظاهرين لايف!</p>
+<hr>
+<h3>[01:54 – 01:58] Discord Alert &amp; 1-Click Rollback!</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — Discord channel]</code></p>
+<p><em>(ولو ضفت <code dir="ltr">DISCORD_WEBHOOK_URL</code> في Secrets، هتلاقي رسالة وصلت أوتوماتيك بحالة الـ deploy والـ release ولينك الـ Actions run — عشان <code dir="ltr">if: always()</code> بتبعت في النجاح وفي الفشل!)</em></p>
+<p>ودلوقتي السيناريو الواقعي: <strong>اكتشفنا bug في <code dir="ltr">v1.1.0</code>!</strong></p>
+<p><strong>القاعدة الذهبية: الأول رجّع الموقع للـ users فوراً (Rollback)، وبعدين صلّح على مهلك!</strong></p>
+<p class="cue-row"><code dir="ltr">[SCREEN: Browser — Actions -&gt; Rollback Production -&gt; Run workflow]</code></p>
+<p>بص قد إيه <code dir="ltr">rollback.yml</code> سهل:</p>
+<ul>
+<li>بنكتب <code dir="ltr">release_tag</code>: <strong><code dir="ltr">v1.0.0</code></strong> → ندوس <strong>Run workflow</strong> → نوافق على <code dir="ltr">production</code>!</li>
+</ul>
+<p class="cue-row"><span class="cue cue-pause" dir="ltr">[PAUSE: 10s — refresh http://nl-ams05.altare.global:26436]</span></p>
+<p>اعمل Refresh على <strong><code dir="ltr">26436</code></strong>…</p>
+<ul>
+<li>النسخة رجعت فوراً لـ <strong><code dir="ltr">v1.0.0</code></strong>!</li>
+<li>الـ Git SHA رجع بتاع <strong><code dir="ltr">v1.0.0</code></strong>!</li>
+<li>وكورس <code dir="ltr">Kubernetes 101</code> اختفى — <strong>في ثواني، ومن غير build جديد ومن غير لمس سطر كود!</strong></li>
+</ul>
+<hr>
+<h3>[01:58 – 02:02] Bonus Teaser, Interview Tips &amp; Sprout Up Outro</h3>
+<p class="cue-row"><code dir="ltr">[SCREEN: VS Code — glance briefly at .github/workflows/reusable-node-ci.yml]</code></p>
+<p><em>(Bonus لمحة سريعة في دقيقة: لو دخلت شركة عندها 20 مشروع Node، بتكتب الـ CI مرة واحدة بـ <code dir="ltr">workflow_call</code> في <code dir="ltr">reusable-node-ci.yml</code> وباقي المشاريع تناديها في 5 سطور!)</em></p>
+<p class="cue-row"><code dir="ltr">[SCREEN: docs/slides.html — Slide 13: Ready for Your First Technical Interview]</code></p>
+<p class="cue-row"><span class="cue cue-camera" dir="ltr">[CAMERA]</span></p>
+<p>يا شباب، افتكروا إحنا بدأنا فين ووصلنا فين:</p>
+<p>بدأنا بملف <code dir="ltr">echo</code> من 17 سطر → بقى عندنا CI كاملة → Branch Protection → 3-stage Docker + Trivy + GHCR → CodeQL + Dependabot → Staging <code dir="ltr">:28816</code> → Approval → Production <code dir="ltr">:26436</code> → SemVer Releases → و 1-click Rollback!</p>
+<p><strong>تحدي عملي ليك بعد الكورس:</strong></p>
+<ol>
+<li>اعمل Fork للـ repo ده على حسابك.</li>
+<li>غير الكورسات لبيانات مشروعك أو مشروع التخرج.</li>
+<li>سيب في تاريخك PR واحدة فيها check أحمر واتصلحت لأخضر — أحلى إثبات للـ recruiter إنك فاهم مش ناسخ!</li>
+</ol>
+<p><strong>مواضيع تكمل بيها المستوى اللي بعده:</strong></p>
+<ul>
+<li><code dir="ltr">services:</code> لتشغيل PostgreSQL / Redis جوه الـ CI</li>
+<li>Nginx reverse proxy + HTTPS (Let's Encrypt)</li>
+<li>OIDC keyless auth للـ Cloud (AWS / GCP / Azure)</li>
+<li>Blue-Green / Canary Deployments و Kubernetes</li>
+</ul>
+<p>شكراً جداً إنكم كملتوا الكورس معايا على <strong>Sprout Up</strong>! جربوها بإيدكم، وأشوفكم في الكورس الجاي إن شاء الله. سلام!</p>
+    </article>
+
+      <footer>
+        Sprout Up · Ready for Recording · Live Staging :28816 · Production :26436
+      </footer>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const progressBar = document.getElementById('progress-bar');
+      const doneCount = document.getElementById('done-count');
+      const total = 9;
+
+      let fontSize = Number(localStorage.getItem('su_font') || 17);
+      fontSize = Math.min(24, Math.max(14, fontSize));
+      root.style.setProperty('--font-scale', fontSize + 'px');
+
+      document.getElementById('font-inc').addEventListener('click', () => {
+        fontSize = Math.min(24, fontSize + 1);
+        root.style.setProperty('--font-scale', fontSize + 'px');
+        localStorage.setItem('su_font', String(fontSize));
+      });
+
+      document.getElementById('font-dec').addEventListener('click', () => {
+        fontSize = Math.max(14, fontSize - 1);
+        root.style.setProperty('--font-scale', fontSize + 'px');
+        localStorage.setItem('su_font', String(fontSize));
+      });
+
+      document.getElementById('toc-btn').addEventListener('click', () => {
+        document.getElementById('toc').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      const savedDone = JSON.parse(localStorage.getItem('su_done') || '{}');
+      function updateDoneUI() {
+        let count = 0;
+        document.querySelectorAll('input[data-done]').forEach((cb) => {
+          const id = cb.dataset.done;
+          cb.checked = Boolean(savedDone[id]);
+          const link = document.querySelector(`a[data-ch="${id}"]`);
+          if (link) link.classList.toggle('read', cb.checked);
+          if (cb.checked) count += 1;
+        });
+        doneCount.textContent = `${count} / ${total} مقروء`;
+      }
+
+      document.querySelectorAll('input[data-done]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          savedDone[cb.dataset.done] = cb.checked;
+          localStorage.setItem('su_done', JSON.stringify(savedDone));
+          updateDoneUI();
+        });
+      });
+      updateDoneUI();
+
+      let saveTimer;
+      function onScroll() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        progressBar.style.width = pct.toFixed(1) + '%';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          localStorage.setItem('su_scroll', String(window.scrollY));
+        }, 250);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      const lastScroll = Number(localStorage.getItem('su_scroll') || 0);
+      if (lastScroll > 100 && !location.hash) {
+        window.scrollTo(0, lastScroll);
+      }
+      onScroll();
+    </script>
+  </body>
+</html>
