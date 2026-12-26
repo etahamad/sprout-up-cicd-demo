@@ -48,8 +48,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          script_stop: true
           script: |
+            set -e
             SHORT_SHA="$(date +%s)"
             chmod +x /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh
             /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh \

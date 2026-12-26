@@ -50,8 +50,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           envs: RELEASE_TAG
-          script_stop: true
           script: |
+            set -e
             chmod +x /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh
             /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh \
               rollback production "${RELEASE_TAG}" 26436
