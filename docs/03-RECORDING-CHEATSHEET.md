@@ -12,25 +12,23 @@ Keep this file open off-camera while recording!
 - Open `docs/slides.html` (press `F` or browser fullscreen; `←` / `→` arrows, `N` for notes).
 - Confirm `npm run check` passes locally.
 
-### Chapter 1 (`00:00 – 00:14`) — Slides Only + Camera
-- Slides 1 → 6 in `docs/slides.html`.
+### Chapter 1 (`00:00 – 00:20`) — Slides + Beginner Primers + Camera
+- Slides 1 → 8 in `docs/slides.html` (includes the 3 quick primers: **Git/PR Flow**, **YAML Basics**, **Env Vars & SSH Lock/Key**).
 - Emphasize: "CI/CD مش أداة واحدة — دي ثقافة و pipeline بتحمي الكود قبل ما يروح للـ users".
 
-### Chapter 2 (`00:14 – 00:30`) — Local App + First Workflow
-```powershell
+### Chapter 2 (`00:20 – 00:36`) — Local App + First Workflow From Scratch (Blank File!)
+```bash
 npm ci
 npm run dev
 # Show http://localhost:3000, /health, /api/courses
+git checkout -b demo/01-hello-workflow
 ```
-- Copy `.github-step-by-step/01-hello-workflow.yml` → `.github/workflows/hello.yml`.
-- Commit & push, open **Actions** tab, inspect runner OS & logs.
+- Create a **blank** `.github/workflows/hello.yml` live, type the 17 lines (with `branches: [main, "demo/**"]`), commit & push, open **Actions** tab, watch it turn green live!
+- Switch back to `main` (`git checkout main`) when done.
 
-### Chapter 3 (`00:30 – 00:50`) — Full CI (`02` → `03` → `ci.yml`)
-- Delete `hello.yml` (or disable it) so the Actions tab stays clean.
-- Start with `.github-step-by-step/02-ci-lint-typecheck-test.yml` as `.github/workflows/ci.yml` → push → note install time.
-- Upgrade to `.github/workflows/ci.yml` (cache + `concurrency` + parallel jobs + Node 20/22 matrix + coverage + artifact + `npm audit`).
-- Push twice quickly to show `concurrency` canceling the first stale run!
-- Show the **cache hit** speedup on the second run + download `coverage-report-node-22` artifact.
+### Chapter 3 (`00:36 – 00:50`) — Full CI Walkthrough (`02` → `03` → `ci.yml`)
+- Compare `.github-step-by-step/02-ci-lint-typecheck-test.yml` → `03-ci-caching-and-matrix.yml` → live `.github/workflows/ci.yml` (cache + `concurrency` + parallel jobs + Node 20/22 matrix + coverage + artifact + `npm audit`).
+- Open the latest completed `CI` run summary to show the parallel graph, cache hit, and downloadable `coverage-report-node-22` / `dist-bundle` artifacts.
 
 ### Chapter 4 (`00:50 – 01:02`) — Branch Protection + Intentional Failure
 - Walk through `main` Ruleset (`Require status checks: Lint & Typecheck, Test (Node 20), Test (Node 22), Build TypeScript`).

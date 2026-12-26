@@ -1,7 +1,7 @@
-# Chapter 1 — Intro & CI/CD Mental Model (`00:00 – 00:14`)
+# Chapter 1 — Intro, CI/CD Mental Model & Basics Primers (`00:00 – 00:20`)
 
-**Duration**: ~14 minutes  
-**Assets**: Camera + `docs/slides.html` (Slides 1 → 5)
+**Duration**: ~20 minutes  
+**Assets**: Camera + `docs/slides.html` (Slides 1 → 8)
 
 ---
 
@@ -136,4 +136,43 @@
 6. أول ما توافق، تنزل على **Production** لايف على بورت **`26436`** (`http://nl-ams05.altare.global:26436`)، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
 7. وعلى الجنب في **CodeQL** و **Dependabot** و **Discord Notifications** و **SemVer Releases** و **Reusable Workflows**.
 
-يلا بقى نقفل الـ slides ونفتح VS Code نشوف الكود اللي هنشتغل عليه!
+---
+
+## [00:14 – 00:20] Quick Primers From Scratch (Git, YAML, Env Vars & SSH)
+
+`[SCREEN: docs/slides.html — Slide 5: Git & Pull Request Flow]`
+
+قبل ما نفتح VS Code ونكتب كود، عايز أدي 6 دقايق سريعة لـ **3 أساسيات** لو كنت لسه بتبدأ من الصفر:
+
+أول حاجة: **Git & Pull Request Flow**.
+في الشركات، `main` ده خط أحمر — محدش بيكتب عليه مباشرة! الخطوات دايماً كده:
+1. بتقف على `main` وتاخد منه **branch** جديد (`git checkout -b feat/my-fix`).
+2. تعدل، تعمل `commit`، وتعمل `push` للـ branch على GitHub.
+3. تفتح **Pull Request (PR)** تقول فيها: "يا جماعة أنا خلصت التعديل ده، عايز أدمجه مع `main`."
+4. أول ما تفتح الـ PR، الـ **CI** بيشتغل أوتوماتيك وزميلك يعمل review.
+5. لما كل حاجة تبقى خضراء، بندوس **Squash and merge** فتدخل `main` كـ commit واحدة نضيفة.
+6. ولما نيجي نطلع نسخة رسمية، بنحط عليها **`git tag v1.0.0`**.
+
+`[SCREEN: docs/slides.html — Slide 6: YAML Basics]`
+
+تاني حاجة: **YAML في دقيقتين**.
+كل ملفات GitHub Actions مكتوبة بلغة بسيطة اسمها **YAML** — ودي مش لغة برمجة، دي بس ملف إعدادات زي JSON بس من غير أقواس كتير. احفظ فيها 4 قواعد بس:
+1. **Key / Value**: لازم مسافة بعد النقطتين (`name: CI`).
+2. **Indentation**: دايماً **مسافتين (2 spaces)** — **إياك تستخدم Tabs!** الـ indentation هي اللي بتحدد مين جوه مين.
+3. **Lists**: أي قائمة بتبدأ بشرطة ومسافة (`- item`).
+4. **Multiline commands**: علامة `|` بتسمحلك تكتب أكتر من سطر أوامر ورا بعض.
+
+وتلات فخاخ مشهورة خلي بالك منهم:
+- اكتب أرقام الإصدارات بين quotes زي `"20"` أو `"3.10"` (عشان من غيرها `3.10` بتتحول لرقم `3.1`!).
+- `${{ ... }}` دي تعبيرات GitHub بيحسبها قبل ما يشغل الأمر.
+
+`[SCREEN: docs/slides.html — Slide 7: Environment Variables & SSH Keys]`
+
+تالت حاجة: **Environment Variables و SSH Keys بالكلام البلدي**.
+- **Environment Variables** (زي `PORT` و `APP_ENV` و `APP_VERSION`): دي بتخليك تشغل **نفس الكود** محلياً وعلى staging وعلى production من غير ما تعدل سطر كود واحد — بتغير الإعدادات من بره بس! وملف `.env` عمره ما يدخل Git أبداً.
+- **SSH Keys** — افتكرها بمثال **القفل والمفتاح**:
+  - الـ **Public Key** (`.pub`): ده **القفل** — بتحطه جوه السيرفر (`authorized_keys`). مش سر، عادي أي حد يشوفه.
+  - الـ **Private Key**: ده **المفتاح** نفسه — بتحطه متشفر جوه GitHub Secrets، وده **ممنوع** يظهر على الشاشة أو يدخل Git!
+  - وعملنا **deploy key** مخصوص للـ CI/CD عشان لو احتجت تلغيه، تمسح القفل بتاعه من غير ما تقفل نفسك بره السيرفر!
+
+يلا بقى نقفل الـ slides ونفتح VS Code — وهنكتب أول workflow لينا **من ملف فاضي تماماً بإيدينا**!

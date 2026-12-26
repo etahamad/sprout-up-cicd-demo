@@ -1,9 +1,9 @@
 # Sprout Up — CI/CD with GitHub Actions (Full 2-Hour Egyptian Arabic Teleprompter Script)
 
-# Chapter 1 — Intro & CI/CD Mental Model (`00:00 – 00:14`)
+# Chapter 1 — Intro, CI/CD Mental Model & Basics Primers (`00:00 – 00:20`)
 
-**Duration**: ~14 minutes  
-**Assets**: Camera + `docs/slides.html` (Slides 1 → 5)
+**Duration**: ~20 minutes  
+**Assets**: Camera + `docs/slides.html` (Slides 1 → 8)
 
 ---
 
@@ -138,12 +138,51 @@
 6. أول ما توافق، تنزل على **Production** لايف على بورت **`26436`** (`http://nl-ams05.altare.global:26436`)، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
 7. وعلى الجنب في **CodeQL** و **Dependabot** و **Discord Notifications** و **SemVer Releases** و **Reusable Workflows**.
 
-يلا بقى نقفل الـ slides ونفتح VS Code نشوف الكود اللي هنشتغل عليه!
+---
+
+## [00:14 – 00:20] Quick Primers From Scratch (Git, YAML, Env Vars & SSH)
+
+`[SCREEN: docs/slides.html — Slide 5: Git & Pull Request Flow]`
+
+قبل ما نفتح VS Code ونكتب كود، عايز أدي 6 دقايق سريعة لـ **3 أساسيات** لو كنت لسه بتبدأ من الصفر:
+
+أول حاجة: **Git & Pull Request Flow**.
+في الشركات، `main` ده خط أحمر — محدش بيكتب عليه مباشرة! الخطوات دايماً كده:
+1. بتقف على `main` وتاخد منه **branch** جديد (`git checkout -b feat/my-fix`).
+2. تعدل، تعمل `commit`، وتعمل `push` للـ branch على GitHub.
+3. تفتح **Pull Request (PR)** تقول فيها: "يا جماعة أنا خلصت التعديل ده، عايز أدمجه مع `main`."
+4. أول ما تفتح الـ PR، الـ **CI** بيشتغل أوتوماتيك وزميلك يعمل review.
+5. لما كل حاجة تبقى خضراء، بندوس **Squash and merge** فتدخل `main` كـ commit واحدة نضيفة.
+6. ولما نيجي نطلع نسخة رسمية، بنحط عليها **`git tag v1.0.0`**.
+
+`[SCREEN: docs/slides.html — Slide 6: YAML Basics]`
+
+تاني حاجة: **YAML في دقيقتين**.
+كل ملفات GitHub Actions مكتوبة بلغة بسيطة اسمها **YAML** — ودي مش لغة برمجة، دي بس ملف إعدادات زي JSON بس من غير أقواس كتير. احفظ فيها 4 قواعد بس:
+1. **Key / Value**: لازم مسافة بعد النقطتين (`name: CI`).
+2. **Indentation**: دايماً **مسافتين (2 spaces)** — **إياك تستخدم Tabs!** الـ indentation هي اللي بتحدد مين جوه مين.
+3. **Lists**: أي قائمة بتبدأ بشرطة ومسافة (`- item`).
+4. **Multiline commands**: علامة `|` بتسمحلك تكتب أكتر من سطر أوامر ورا بعض.
+
+وتلات فخاخ مشهورة خلي بالك منهم:
+- اكتب أرقام الإصدارات بين quotes زي `"20"` أو `"3.10"` (عشان من غيرها `3.10` بتتحول لرقم `3.1`!).
+- `${{ ... }}` دي تعبيرات GitHub بيحسبها قبل ما يشغل الأمر.
+
+`[SCREEN: docs/slides.html — Slide 7: Environment Variables & SSH Keys]`
+
+تالت حاجة: **Environment Variables و SSH Keys بالكلام البلدي**.
+- **Environment Variables** (زي `PORT` و `APP_ENV` و `APP_VERSION`): دي بتخليك تشغل **نفس الكود** محلياً وعلى staging وعلى production من غير ما تعدل سطر كود واحد — بتغير الإعدادات من بره بس! وملف `.env` عمره ما يدخل Git أبداً.
+- **SSH Keys** — افتكرها بمثال **القفل والمفتاح**:
+  - الـ **Public Key** (`.pub`): ده **القفل** — بتحطه جوه السيرفر (`authorized_keys`). مش سر، عادي أي حد يشوفه.
+  - الـ **Private Key**: ده **المفتاح** نفسه — بتحطه متشفر جوه GitHub Secrets، وده **ممنوع** يظهر على الشاشة أو يدخل Git!
+  - وعملنا **deploy key** مخصوص للـ CI/CD عشان لو احتجت تلغيه، تمسح القفل بتاعه من غير ما تقفل نفسك بره السيرفر!
+
+يلا بقى نقفل الـ slides ونفتح VS Code — وهنكتب أول workflow لينا **من ملف فاضي تماماً بإيدينا**!
 
 
 ---
 
-# Chapter 2 — Demo App Tour & First Workflow (`00:14 – 00:30`)
+# Chapter 2 — Demo App Tour & First Workflow From Scratch (`00:20 – 00:36`)
 
 **Duration**: ~16 minutes  
 **Assets**: VS Code + Terminal + Browser (`localhost:3000`) + GitHub Actions tab
@@ -221,24 +260,29 @@ npm run dev
 
 ---
 
-## [00:21 – 00:30] Pushing Our First Workflow (`01-hello-workflow.yml`)
+## [00:26 – 00:36] Writing Our Very First Workflow Live From a Blank File!
 
-`[SCREEN: VS Code — Explorer & .github/workflows/]`
+`[SCREEN: VS Code — Terminal]`
 
-ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تمشوا ورايا خطوة بخطوة على حسابكم. وإحنا النهاردة بما إن الـ repo شغال وجاهز قدامنا، هنشرح كل مرحلة من `.github-step-by-step/`، وبعدين نبص على النسخة الكاملة في `.github/workflows/` ونعمل عليها تعديلات و PRs و Deploys حقيقية لايف!
+ملاحظة قبل ما نبدأ: بما إننا حاميين `main` بـ **Branch Ruleset**، هنعمل branch تجريبية صغيرة نكتب عليها أول ملف **من الصفر** ونشوفه يشتغل لايف في Actions:
 
-`[SCREEN: VS Code — open .github-step-by-step/01-hello-workflow.yml]`
+`[COMMAND]`
+```bash
+git checkout -b demo/01-hello-workflow
+```
 
-تعالوا نشوف أول workflow أبسط ما يمكن — لو بتبدأ مشروعك من الصفر، بتحط ملف YAML جوه المسار الثابت ده بالظبط:
-`.github/workflows/hello.yml` (وخدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
+`[SCREEN: VS Code — create a NEW empty file .github/workflows/hello.yml]`
 
-تعالوا نقرأ `01-hello-workflow.yml` سطر سطر:
+أي GitHub Actions workflow لازم تتحط في المسار الثابت ده بالظبط: **`.github/workflows/`**.
+هنعمل ملف فاضي اسمه `hello.yml` ونكتبه سطر سطر مع بعض (فاكر قاعدة YAML؟ **مسافتين indentation، مش Tabs!**):
 
 ```yaml
 name: Hello Sprout Up
 
 on:
   push:
+    branches: [main, "demo/**"]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -255,27 +299,49 @@ jobs:
           echo "Commit: ${GITHUB_SHA}"
 ```
 
-ركز في كل سطر:
-- **`name: Hello Sprout Up`**: ده الاسم اللي هيبان جوه تاب Actions على GitHub.
+ركز في كل سطر وإنت بتكتبه:
+- **`name: Hello Sprout Up`**: الاسم اللي هيبان جوه تاب Actions على GitHub.
 - **`on:`**: إمتى يشتغل؟
-  - `push` على `branches: [main]` — أي push تروح لـ `main`.
-  - `workflow_dispatch:` — دي بتظهرلك زرار **Run workflow** جوه GitHub عشان تقدر تشغله يدوي وقت ما تحب.
-- **`jobs:`**: جواها job اسمها `greet` (ده الـ ID البرمجي بتاعها)، والـ display name بتاعها `Say Hello`.
-- **`runs-on: ubuntu-latest`**: GitHub بيجيبلك جهاز Linux نضيف تماماً في السحابة، يشغل عليه خطواتك، وبعد ما يخلص يمسحه خالص! يعني كل run بتبدأ على بياض — مفيش حاجة من تشغيل قديم بتأثر على الجديد.
-- **`steps:`**: فيها خطوة واحدة بتستخدم `run: |` (علامة الـ pipe دي عشان نكتب أكتر من سطر bash).
-- وشوف المتغيرات اللي بتبدأ بـ `GITHUB_`: زي `GITHUB_REF_NAME` و `GITHUB_SHA` — دي **default environment variables** GitHub بيحطها لك أوتوماتيك في كل run!
+  - `push` على `branches: [main, "demo/**"]` — عشان يشتغل فوراً لما نرفع الـ branch دي!
+  - `pull_request` على `main`.
+  - `workflow_dispatch:` — بتظهرلك زرار **Run workflow** جوه GitHub عشان تشغله يدوي وقت ما تحب.
+- **`jobs:`**: جواها job اسمها `greet` (الـ ID البرمجي)، واسم العرض بتاعها `Say Hello`.
+- **`runs-on: ubuntu-latest`**: GitHub بيجيبلك جهاز Linux نضيف تماماً في السحابة، يشغل عليه خطواتك، وبعد ما يخلص يمسحه خالص!
+- **`steps:`**: خطوة واحدة بتستخدم `run: |` عشان نكتب أكتر من سطر bash.
+- والمتغيرات اللي بتبدأ بـ `GITHUB_`: زي `GITHUB_REF_NAME` و `GITHUB_SHA` — GitHub بيحطها لك أوتوماتيك في كل run!
 
-لما تعمل `git push` للملف ده على حسابك، افتح تاب **Actions** في GitHub هتلاقيه اشتغل لوحده في ثواني:
+يلا نعمل commit و push ونشوف السحر بيحصل **لايف قدامنا**!
+
+`[COMMAND]`
+```bash
+git add .github/workflows/hello.yml
+git commit -m "demo: add first hello workflow from scratch"
+git push -u origin demo/01-hello-workflow
+```
+
+`[SCREEN: Browser — GitHub repo -> Actions tab -> Hello Sprout Up]`
+
+`[PAUSE: 8s — click into the running/completed workflow run]`
+
+بصوا! أول ما عملنا `push`، الـ workflow اشتغل لوحده في ثواني!
+نفتح `Hello Sprout Up` ← `Say Hello` ← `Print greeting and runner info`:
 - `Ahlan ya handasa from Sprout Up CI!`
 - `OS: Linux x86_64`
-- `Branch: main`
-- ورقم الـ `Commit` بتاعك بالظبط!
+- `Branch: demo/01-hello-workflow`
+- ورقم الـ `Commit` بتاعنا بالظبط!
 
-*(إحنا هنشوف runs حقيقية دلوقتي حالاً في `.github/workflows/ci.yml` بدل ما نضيع وقتكم في `echo`!)*
+ألف مبروك — إنت كده كتبت وشغلت أول GitHub Actions workflow في حياتك **من ملف فاضي تماماً** على runner فعلي في السحابة!
 
-بس طبعاً في الشغل الحقيقي، مش هنقول للـ runner يطبع "أهلاً يا هندسة". إحنا عايزينه يمسك الكود بتاعنا، ينزله عنده، يثبت الـ packages، يشغل ESLint و TypeScript و Vitest و Build.
+دلوقتي نرجع على `main` ونشيل الـ branch التجريبية (عشان `main` يفضل نضيف)، ونشوف إزاي في الشغل الحقيقي بنحول الملف البسيط ده لـ **CI pipeline كاملة**!
 
-وده اللي هنشوفه حالاً في الـ Chapter الجاي!
+`[COMMAND]`
+```bash
+git checkout main
+```
+
+*(وملاحظة للطلبة: نفس الملف ده محفوظ عندكم في `.github-step-by-step/01-hello-workflow.yml`!)*
+
+يلا بينا على Chapter 3!
 
 
 ---
