@@ -13,12 +13,14 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    if: always() && env.DISCORD_WEBHOOK_URL != ''
+    if: always()
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       STATUS: success
       TAG: v1.0.0
     steps:
-      - run: |
+      - name: Send Discord status notification
+        if: env.DISCORD_WEBHOOK_URL != ''
+        run: |
           jq -n --arg content "Sprout Up deploy **${STATUS}** — tag \`${TAG}\`" '{content: $content}' \
             | curl -fsS -X POST -H "Content-Type: application/json" -d @- "${DISCORD_WEBHOOK_URL}"

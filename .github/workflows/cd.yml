@@ -220,7 +220,7 @@ jobs:
   notify:
     name: Notify Discord
     needs: [build-and-scan, deploy-staging, deploy-production]
-    if: always() && env.DISCORD_WEBHOOK_URL != ''
+    if: always()
     runs-on: ubuntu-latest
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -230,6 +230,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Send Discord status notification
+        if: env.DISCORD_WEBHOOK_URL != ''
         run: |
           jq -n \
             --arg content "Sprout Up CD (${REPO_NAME}) — status: **${DEPLOY_RESULT}** | release: \`${IMAGE_TAG}\` | <${RUN_URL}>" \
