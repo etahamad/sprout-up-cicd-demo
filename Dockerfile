@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# ---- Stage 1: Install deps & build TypeScript ----
+# ---- Stage 1: Install all deps & compile TypeScript ----
 FROM node:22-alpine AS builder
 WORKDIR /app
 
@@ -11,7 +11,14 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 RUN npm run build
 
-# ---- Stage 2: Production runtime (minimal, non-root) ----
+# ---- Stage 2: Install production-only dependencies ----
+FROM node:22-alpine AS deps
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# ---- Stage 3: Minimal, hardened production runtime (no package managers, non-root) ----
 FROM node:22-alpine AS runner
 
 ARG APP_VERSION=1.0.0
@@ -30,9 +37,20 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Patch Alpine OS packages and strip unused package managers (npm/npx/corepack/yarn)
+# to reduce image size and remove their bundled CVEs from the runtime container.
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack \
+           /opt/yarn* \
+           /usr/local/bin/yarn \
+           /usr/local/bin/yarnpkg
 
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
 COPY --from=builder /app/dist ./dist
 COPY public ./public
 
