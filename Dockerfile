@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: Install all deps & compile TypeScript ----
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -12,14 +12,14 @@ COPY src ./src
 RUN npm run build
 
 # ---- Stage 2: Install production-only dependencies ----
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- Stage 3: Minimal, hardened production runtime (no package managers, non-root) ----
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 
 ARG APP_VERSION=1.0.0
 ARG GIT_SHA=unknown
