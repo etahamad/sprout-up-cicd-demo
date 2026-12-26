@@ -40,10 +40,17 @@ RUN npm run build
 - إحنا عملنا `COPY package.json package-lock.json ./` و `RUN npm ci` **قبل** ما ننسخ `src/`!
 - ليه؟ عشان في 95% من التعديلات إنت بتغير كود في `src/` ومش بتغير `package.json`. فـ Docker يستخدم الـ cached layer بتاعت `npm ci` وميعيدش تنزيل الـ packages من أول وجديد!
 
-دلوقتي بص على **Stage 2**:
+دلوقتي بص على **Stage 2 (`deps`) و Stage 3 (`runner`)** — وهنا في قصة حقيقية حصلت معانا وإحنا بنجهز الكورس ده!
 
 ```dockerfile
-# Stage 2: Production runtime (minimal, non-root)
+# Stage 2: Install production-only dependencies
+FROM node:22-alpine AS deps
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# Stage 3: Minimal, hardened production runtime (no package managers, non-root)
 FROM node:22-alpine AS runner
 
 ARG APP_VERSION=1.0.0
@@ -61,9 +68,19 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Patch Alpine OS packages and strip unused package managers (npm/npx/corepack/yarn)
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack \
+           /opt/yarn* \
+           /usr/local/bin/yarn \
+           /usr/local/bin/yarnpkg
 
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
 COPY --from=builder /app/dist ./dist
 COPY public ./public
 
@@ -76,8 +93,17 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
 CMD ["node", "dist/server.js"]
 ```
 
+**قصة حقيقية من تجهيز الكورس:**
+أول مرة شغلنا **Trivy** على صورة **2-stage** عادية، فشل الـ build وطلع **39 ثغرة Critical/High**! ولما فتحنا التقرير اكتشفنا حاجة تصدم:
+- **الكود والـ `node_modules` بتوعنا إحنا: 0 ثغرات!**
+- **36 ثغرة** كانوا جوه `npm` اللي جاية متثبتة مع `node:22-alpine` (`tar`, `brace-expansion`, `cross-spawn`, `picomatch`, `sigstore`)!
+- و **3 ثغرات** كانوا في packages جوه **Alpine 3.25.1** نفسها!
+
+طب المهندس الشاطر يعمل إيه؟ يطفي Trivy؟ **لأ طبعاً!**
+عملنا **3-stage build**: فصلنا `npm ci --omit=dev` في stage لوحدها (`deps`)، وفي الـ `runner` عملنا `apk upgrade --no-cache` وشيلنا `npm`/`npx`/`corepack`/`yarn` خالص لإن الـ container بتشغل `node dist/server.js` ومش محتاجة package manager أصلاً! الصورة صغرت، والـ attack surface قلت، و **Trivy عدت 100% خضراء!**
+
 ركز في الـ 5 حركات الاحترافية دي — كل واحدة فيهم بتفرق في الـ CV والإنترفيو:
-1. **Multi-stage build (`builder` → `runner`)**: المرحلة الأولى فيها `typescript` و `vitest` و `eslint` وكل أدوات الـ dev. المرحلة التانية بتاخد **بس** فولدر `dist/` و `public/` وتنزل **`npm ci --omit=dev`**. حجم الـ image بيصغر جداً، والأهم: **attack surface** أقل بكتير!
+1. **3-stage build (`builder` → `deps` → `runner`)**: الـ dev tools و `npm` نفسها مش بيدخلوا الـ production container.
 2. **`ARG APP_VERSION` و `GIT_SHA` متخزنين جوه `ENV`**: يعني كل Docker image **شايلة بطاقة هويتها جواها**! لما نعمل rollback بعد شوية لصورة `1.0.0`، الداشبورد لوحده هيرجع يقول `1.0.0` والـ SHA القديم من غير ما نقعد نلعب في متغيرات السيرفر!
 3. **`USER node`**: أخطر غلطة للمبتدئين إنهم يشغلوا الـ container بـ `root`. لو لا قدر الله حصلت ثغرة جوه الـ Node app، المهاجم يبقى `root`! صورة Node Alpine جاية أصلاً بمستخدم غير مميز اسمه `node` — استخدمه!
 4. **`HEALTHCHECK`**: Docker نفسه بيسأل `GET /health` كل 15 ثانية ويتأكد إن السيرفر فعلاً بيرد `"status":"ok"` — مش بس الـ process شغال!

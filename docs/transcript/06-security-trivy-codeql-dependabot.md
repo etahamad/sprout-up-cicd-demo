@@ -71,7 +71,12 @@
 2. **`github-actions`** (يحدث `@v7` وغيرها!).
 3. **`docker`** (يحدث `node:22-alpine`!).
 
-وتخيل الروعة: لما Dependabot يفتحلك PR… **الـ CI بتاعك يشتغل لوحده عليه!** لو الـ update نضيف ومكسرش حاجة، تدوس Merge وإنت مطمن!
+`[SCREEN: Browser — GitHub repo -> Pull Requests tab (open Dependabot PRs #1, #2, #3)]`
+
+وتخيل الروعة على أرض الواقع — بصوا على الـ Pull Requests المفتوحة فعلاً في الـ repo بتاعنا من Dependabot:
+- **PR #2** (`appleboy/ssh-action` `1.2.3` → `1.2.5`): **CI + CodeQL خضر ✅** — patch آمنة ومكسرش حاجة!
+- **PR #3** (`dev-dependencies` group — تحديثات major لـ `vitest`/`eslint`): **CI حمراء ❌** — وده بالظبط أكبر إثبات عملي ليه **عمرك ما تعمل auto-merge لتحديثات major من غير ما الـ CI يوافق عليها!**
+- **PR #1** (`node:22-alpine` → `26-alpine`): تحديث runtime رئيسي لازم يتجرب الأول قبل ما ندمجه!
 
 ---
 

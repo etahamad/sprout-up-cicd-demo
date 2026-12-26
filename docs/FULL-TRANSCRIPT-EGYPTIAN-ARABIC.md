@@ -225,17 +225,14 @@ npm run dev
 
 `[SCREEN: VS Code — Explorer & .github/workflows/]`
 
-ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تقدروا تتبعوا بسهولة من غير ما تتوهوا.
+ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تمشوا ورايا خطوة بخطوة على حسابكم. وإحنا النهاردة بما إن الـ repo شغال وجاهز قدامنا، هنشرح كل مرحلة من `.github-step-by-step/`، وبعدين نبص على النسخة الكاملة في `.github/workflows/` ونعمل عليها تعديلات و PRs و Deploys حقيقية لايف!
 
-يلا نعمل أول workflow لينا من الصفر بإيدينا.
-أي GitHub Actions workflow لازم تتحط في المسار ده بالظبط:
-`.github/workflows/`
+`[SCREEN: VS Code — open .github-step-by-step/01-hello-workflow.yml]`
 
-هسمي الملف `hello.yml`. (خدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
+تعالوا نشوف أول workflow أبسط ما يمكن — لو بتبدأ مشروعك من الصفر، بتحط ملف YAML جوه المسار الثابت ده بالظبط:
+`.github/workflows/hello.yml` (وخدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
 
-`[SCREEN: VS Code — create/copy .github/workflows/hello.yml from .github-step-by-step/01-hello-workflow.yml]`
-
-تعالوا نقرأ الملف سطر سطر:
+تعالوا نقرأ `01-hello-workflow.yml` سطر سطر:
 
 ```yaml
 name: Hello Sprout Up
@@ -268,33 +265,17 @@ jobs:
 - **`steps:`**: فيها خطوة واحدة بتستخدم `run: |` (علامة الـ pipe دي عشان نكتب أكتر من سطر bash).
 - وشوف المتغيرات اللي بتبدأ بـ `GITHUB_`: زي `GITHUB_REF_NAME` و `GITHUB_SHA` — دي **default environment variables** GitHub بيحطها لك أوتوماتيك في كل run!
 
-يلا نعمل commit و push ونشوف السحر بيحصل.
+لما تعمل `git push` للملف ده على حسابك، افتح تاب **Actions** في GitHub هتلاقيه اشتغل لوحده في ثواني:
+- `Ahlan ya handasa from Sprout Up CI!`
+- `OS: Linux x86_64`
+- `Branch: main`
+- ورقم الـ `Commit` بتاعك بالظبط!
 
-`[COMMAND]`
-```powershell
-git add .github/workflows/hello.yml
-git commit -m "ci: add first hello workflow"
-git push origin main
-```
-
-`[SCREEN: Browser — GitHub repo -> Actions tab]`
-
-`[PAUSE: 5s — click into the running/completed workflow run]`
-
-بصوا! أول ما عملنا `push`، الـ workflow اشتغل لوحده في ثواني.
-نضغط على `Hello Sprout Up` ← بعدين `Say Hello` ← بعدين نفتح step `Print greeting and runner info`.
-
-أهيه قدامنا:
-`Ahlan ya handasa from Sprout Up CI!`
-`OS: Linux x86_64`
-`Branch: main`
-ورقم الـ `Commit` بتاعنا بالظبط!
-
-ألف مبروك — إنت كده شغلت أول GitHub Actions workflow في حياتك على runner فعلي في السحابة.
+*(إحنا هنشوف runs حقيقية دلوقتي حالاً في `.github/workflows/ci.yml` بدل ما نضيع وقتكم في `echo`!)*
 
 بس طبعاً في الشغل الحقيقي، مش هنقول للـ runner يطبع "أهلاً يا هندسة". إحنا عايزينه يمسك الكود بتاعنا، ينزله عنده، يثبت الـ packages، يشغل ESLint و TypeScript و Vitest و Build.
 
-وده اللي هنبنيه حالاً في الـ Chapter الجاي!
+وده اللي هنشوفه حالاً في الـ Chapter الجاي!
 
 
 ---
@@ -308,11 +289,9 @@ git push origin main
 
 ## [00:30 – 00:37] Step 02 — Your First Real CI Pipeline
 
-`[SCREEN: VS Code — remove/disable hello.yml, create .github/workflows/ci.yml from .github-step-by-step/02-ci-lint-typecheck-test.yml]`
+`[SCREEN: VS Code — open .github-step-by-step/02-ci-lint-typecheck-test.yml]`
 
-أول حاجة هنمسح `hello.yml` عشان تاب الـ Actions يفضل نضيف، ونعمل ملف جديد اسمه `.github/workflows/ci.yml`.
-
-تعالوا نبدأ بالنسخة البسيطة الأول (`02-ci-lint-typecheck-test.yml`) عشان نفهم الفكرة، وبعدين نحسنها خطوة بخطوة زي ما بيحصل في الواقع.
+تعالوا نبدأ بالنسخة البسيطة الأول (`02-ci-lint-typecheck-test.yml`) عشان نفهم الفكرة، وبعدين نقارنها بالنسخة الكاملة في `.github/workflows/ci.yml` زي ما بيحصل في الواقع.
 
 ```yaml
 name: CI
@@ -340,21 +319,11 @@ permissions:
   - `npm ci` (Clean Install) بتمسح `node_modules` وتنزل **بالحرف** اللي مكتوب في `package-lock.json`، ولو لقيت أي فرق بينه وبين `package.json` تفشل فوراً، وكمان أسرع في الـ CI. يعني دايماً في الـ CI/CD: **`npm ci` مش `npm install`!**
 - وبعدها بالترتيب: `npm run lint` ← `npm run typecheck` ← `npm test` ← `npm run build`.
 
-يلا نعمل push ونشوف أول تشغيل بياخد قد إيه.
+`[SCREEN: Browser — GitHub Actions tab — open the latest green CI run]`
 
-`[COMMAND]`
-```powershell
-git rm .github/workflows/hello.yml
-git add .github/workflows/ci.yml
-git commit -m "ci: add basic lint, typecheck, test, and build workflow"
-git push origin main
-```
+*(وكمان لما تعمل push للنسخة البسيطة دي عندك، هتلاحظ إنها بتشتغل ورا بعض — بس في `ci.yml` الكاملة اللي هنفتحها دلوقتي هتلاقيها أسرع وأنضف بكتير!)*
 
-`[SCREEN: Browser — GitHub Actions tab]`
-
-`[PAUSE: 10s — watch the job run and point out the total duration and npm ci duration]`
-
-تمام، اشتغلت وبقت خضراء! بس بص كده على شوية مشاكل لو سبنا الملف بالمنظر ده في شركة كبيرة:
+بص كده على المشاكل الأربعة لو سبنا النسخة البسيطة (`02`) في شركة كبيرة:
 1. كل حاجة شغالة **ورا بعض** في job واحدة (sequential) — مع إن الـ lint والـ tests ملهمش علاقة ببعض وممكن يشتغلوا **parallel**!
 2. كل مرة `npm ci` بينزل كل الـ packages من الإنترنت من الصفر! لو مشروعك فيه 800MB packages، هتقعد تستنى دقيقتين كل push.
 3. إحنا بنختبر على Node 22 بس. طب لو زميلك في الفريق لسه شغال على Node 20 LTS أو الـ production Node 20؟
@@ -448,20 +417,11 @@ GitHub بيشغّل **اتنين runners في نفس الوقت**: واحد عل
 
 الـ **Artifact** عبارة عن ملف أو فولدر (زي `coverage/` أو `dist/`) بتحتفظ بيه GitHub Actions بعد ما الـ runner يتمسح، وتقدر تحمله من صفحة الـ Run لمدة 7 أيام (`retention-days: 7` عشان منضيعش storage). وعملنا `if: matrix.node-version == '22'` عشان نرفع تقرير واحد بس مش اتنين مكررين بنفس الاسم.
 
-يلا نعمل push للـ `ci.yml` الجديد — وكمان نعمل push تاني صغيرة بسرعة بعده عشان نشوف الـ **concurrency** والـ **cache hit** بعنينا!
+`[SCREEN: Browser — GitHub Actions tab — open the completed CI run summary]`
 
-`[COMMAND]`
-```powershell
-git add .github/workflows/ci.yml
-git commit -m "ci: add caching, concurrency, parallel jobs, matrix, artifacts, and audit"
-git push origin main
-```
+*(ولما تطبق التعديلات دي وتعمل pushين ورا بعض، هتلاقي GitHub يلغي الـ run القديم لوحده ويطلعلك `Cache restored` في الـ logs!)*
 
-`[SCREEN: Browser — GitHub Actions tab]`
-
-`[PAUSE: 12s — show the visual graph of parallel jobs converging into Build TypeScript]`
-
-شوفوا الرسمة الحلوة اللي GitHub Actions رسمها لوحده!
+شوفوا الرسمة الحلوة اللي GitHub Actions رسمها في الـ run بتاعتنا:
 `Lint & Typecheck` و `Test (Node 20)` و `Test (Node 22)` و `Dependency Audit` شغالين **جنب بعض parallel**، والأسهم طالعة من `Lint` و `Test` رايحة لـ **`Build TypeScript`**.
 
 ولو فتحنا الـ Summary بتاعت الـ run، ننزل تحت نلاقي **Artifacts**:
@@ -647,10 +607,17 @@ RUN npm run build
 - إحنا عملنا `COPY package.json package-lock.json ./` و `RUN npm ci` **قبل** ما ننسخ `src/`!
 - ليه؟ عشان في 95% من التعديلات إنت بتغير كود في `src/` ومش بتغير `package.json`. فـ Docker يستخدم الـ cached layer بتاعت `npm ci` وميعيدش تنزيل الـ packages من أول وجديد!
 
-دلوقتي بص على **Stage 2**:
+دلوقتي بص على **Stage 2 (`deps`) و Stage 3 (`runner`)** — وهنا في قصة حقيقية حصلت معانا وإحنا بنجهز الكورس ده!
 
 ```dockerfile
-# Stage 2: Production runtime (minimal, non-root)
+# Stage 2: Install production-only dependencies
+FROM node:22-alpine AS deps
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# Stage 3: Minimal, hardened production runtime (no package managers, non-root)
 FROM node:22-alpine AS runner
 
 ARG APP_VERSION=1.0.0
@@ -668,9 +635,19 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Patch Alpine OS packages and strip unused package managers (npm/npx/corepack/yarn)
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack \
+           /opt/yarn* \
+           /usr/local/bin/yarn \
+           /usr/local/bin/yarnpkg
 
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
 COPY --from=builder /app/dist ./dist
 COPY public ./public
 
@@ -683,8 +660,17 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
 CMD ["node", "dist/server.js"]
 ```
 
+**قصة حقيقية من تجهيز الكورس:**
+أول مرة شغلنا **Trivy** على صورة **2-stage** عادية، فشل الـ build وطلع **39 ثغرة Critical/High**! ولما فتحنا التقرير اكتشفنا حاجة تصدم:
+- **الكود والـ `node_modules` بتوعنا إحنا: 0 ثغرات!**
+- **36 ثغرة** كانوا جوه `npm` اللي جاية متثبتة مع `node:22-alpine` (`tar`, `brace-expansion`, `cross-spawn`, `picomatch`, `sigstore`)!
+- و **3 ثغرات** كانوا في packages جوه **Alpine 3.25.1** نفسها!
+
+طب المهندس الشاطر يعمل إيه؟ يطفي Trivy؟ **لأ طبعاً!**
+عملنا **3-stage build**: فصلنا `npm ci --omit=dev` في stage لوحدها (`deps`)، وفي الـ `runner` عملنا `apk upgrade --no-cache` وشيلنا `npm`/`npx`/`corepack`/`yarn` خالص لإن الـ container بتشغل `node dist/server.js` ومش محتاجة package manager أصلاً! الصورة صغرت، والـ attack surface قلت، و **Trivy عدت 100% خضراء!**
+
 ركز في الـ 5 حركات الاحترافية دي — كل واحدة فيهم بتفرق في الـ CV والإنترفيو:
-1. **Multi-stage build (`builder` → `runner`)**: المرحلة الأولى فيها `typescript` و `vitest` و `eslint` وكل أدوات الـ dev. المرحلة التانية بتاخد **بس** فولدر `dist/` و `public/` وتنزل **`npm ci --omit=dev`**. حجم الـ image بيصغر جداً، والأهم: **attack surface** أقل بكتير!
+1. **3-stage build (`builder` → `deps` → `runner`)**: الـ dev tools و `npm` نفسها مش بيدخلوا الـ production container.
 2. **`ARG APP_VERSION` و `GIT_SHA` متخزنين جوه `ENV`**: يعني كل Docker image **شايلة بطاقة هويتها جواها**! لما نعمل rollback بعد شوية لصورة `1.0.0`، الداشبورد لوحده هيرجع يقول `1.0.0` والـ SHA القديم من غير ما نقعد نلعب في متغيرات السيرفر!
 3. **`USER node`**: أخطر غلطة للمبتدئين إنهم يشغلوا الـ container بـ `root`. لو لا قدر الله حصلت ثغرة جوه الـ Node app، المهاجم يبقى `root`! صورة Node Alpine جاية أصلاً بمستخدم غير مميز اسمه `node` — استخدمه!
 4. **`HEALTHCHECK`**: Docker نفسه بيسأل `GET /health` كل 15 ثانية ويتأكد إن السيرفر فعلاً بيرد `"status":"ok"` — مش بس الـ process شغال!
@@ -817,7 +803,12 @@ cache-to: type=gha,mode=max
 2. **`github-actions`** (يحدث `@v7` وغيرها!).
 3. **`docker`** (يحدث `node:22-alpine`!).
 
-وتخيل الروعة: لما Dependabot يفتحلك PR… **الـ CI بتاعك يشتغل لوحده عليه!** لو الـ update نضيف ومكسرش حاجة، تدوس Merge وإنت مطمن!
+`[SCREEN: Browser — GitHub repo -> Pull Requests tab (open Dependabot PRs #1, #2, #3)]`
+
+وتخيل الروعة على أرض الواقع — بصوا على الـ Pull Requests المفتوحة فعلاً في الـ repo بتاعنا من Dependabot:
+- **PR #2** (`appleboy/ssh-action` `1.2.3` → `1.2.5`): **CI + CodeQL خضر ✅** — patch آمنة ومكسرش حاجة!
+- **PR #3** (`dev-dependencies` group — تحديثات major لـ `vitest`/`eslint`): **CI حمراء ❌** — وده بالظبط أكبر إثبات عملي ليه **عمرك ما تعمل auto-merge لتحديثات major من غير ما الـ CI يوافق عليها!**
+- **PR #1** (`node:22-alpine` → `26-alpine`): تحديث runtime رئيسي لازم يتجرب الأول قبل ما ندمجه!
 
 ---
 

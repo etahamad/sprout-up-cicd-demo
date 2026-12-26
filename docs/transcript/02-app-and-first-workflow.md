@@ -80,17 +80,14 @@ npm run dev
 
 `[SCREEN: VS Code — Explorer & .github/workflows/]`
 
-ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تقدروا تتبعوا بسهولة من غير ما تتوهوا.
+ملاحظة مهمة قبل ما نكمل: أنا حاططلكم في الـ repo فولدر اسمه `.github-step-by-step/` فيه لقطات متدرجة لكل مرحلة من مراحل الكورس، عشان تمشوا ورايا خطوة بخطوة على حسابكم. وإحنا النهاردة بما إن الـ repo شغال وجاهز قدامنا، هنشرح كل مرحلة من `.github-step-by-step/`، وبعدين نبص على النسخة الكاملة في `.github/workflows/` ونعمل عليها تعديلات و PRs و Deploys حقيقية لايف!
 
-يلا نعمل أول workflow لينا من الصفر بإيدينا.
-أي GitHub Actions workflow لازم تتحط في المسار ده بالظبط:
-`.github/workflows/`
+`[SCREEN: VS Code — open .github-step-by-step/01-hello-workflow.yml]`
 
-هسمي الملف `hello.yml`. (خدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
+تعالوا نشوف أول workflow أبسط ما يمكن — لو بتبدأ مشروعك من الصفر، بتحط ملف YAML جوه المسار الثابت ده بالظبط:
+`.github/workflows/hello.yml` (وخدوا بالكم من مسافات الـ **YAML indentation** — مسافتين مش Tabs، دي أكتر غلطة بتوقع المبتدئين!).
 
-`[SCREEN: VS Code — create/copy .github/workflows/hello.yml from .github-step-by-step/01-hello-workflow.yml]`
-
-تعالوا نقرأ الملف سطر سطر:
+تعالوا نقرأ `01-hello-workflow.yml` سطر سطر:
 
 ```yaml
 name: Hello Sprout Up
@@ -123,30 +120,14 @@ jobs:
 - **`steps:`**: فيها خطوة واحدة بتستخدم `run: |` (علامة الـ pipe دي عشان نكتب أكتر من سطر bash).
 - وشوف المتغيرات اللي بتبدأ بـ `GITHUB_`: زي `GITHUB_REF_NAME` و `GITHUB_SHA` — دي **default environment variables** GitHub بيحطها لك أوتوماتيك في كل run!
 
-يلا نعمل commit و push ونشوف السحر بيحصل.
+لما تعمل `git push` للملف ده على حسابك، افتح تاب **Actions** في GitHub هتلاقيه اشتغل لوحده في ثواني:
+- `Ahlan ya handasa from Sprout Up CI!`
+- `OS: Linux x86_64`
+- `Branch: main`
+- ورقم الـ `Commit` بتاعك بالظبط!
 
-`[COMMAND]`
-```powershell
-git add .github/workflows/hello.yml
-git commit -m "ci: add first hello workflow"
-git push origin main
-```
-
-`[SCREEN: Browser — GitHub repo -> Actions tab]`
-
-`[PAUSE: 5s — click into the running/completed workflow run]`
-
-بصوا! أول ما عملنا `push`، الـ workflow اشتغل لوحده في ثواني.
-نضغط على `Hello Sprout Up` ← بعدين `Say Hello` ← بعدين نفتح step `Print greeting and runner info`.
-
-أهيه قدامنا:
-`Ahlan ya handasa from Sprout Up CI!`
-`OS: Linux x86_64`
-`Branch: main`
-ورقم الـ `Commit` بتاعنا بالظبط!
-
-ألف مبروك — إنت كده شغلت أول GitHub Actions workflow في حياتك على runner فعلي في السحابة.
+*(إحنا هنشوف runs حقيقية دلوقتي حالاً في `.github/workflows/ci.yml` بدل ما نضيع وقتكم في `echo`!)*
 
 بس طبعاً في الشغل الحقيقي، مش هنقول للـ runner يطبع "أهلاً يا هندسة". إحنا عايزينه يمسك الكود بتاعنا، ينزله عنده، يثبت الـ packages، يشغل ESLint و TypeScript و Vitest و Build.
 
-وده اللي هنبنيه حالاً في الـ Chapter الجاي!
+وده اللي هنشوفه حالاً في الـ Chapter الجاي!

@@ -7,11 +7,9 @@
 
 ## [00:30 – 00:37] Step 02 — Your First Real CI Pipeline
 
-`[SCREEN: VS Code — remove/disable hello.yml, create .github/workflows/ci.yml from .github-step-by-step/02-ci-lint-typecheck-test.yml]`
+`[SCREEN: VS Code — open .github-step-by-step/02-ci-lint-typecheck-test.yml]`
 
-أول حاجة هنمسح `hello.yml` عشان تاب الـ Actions يفضل نضيف، ونعمل ملف جديد اسمه `.github/workflows/ci.yml`.
-
-تعالوا نبدأ بالنسخة البسيطة الأول (`02-ci-lint-typecheck-test.yml`) عشان نفهم الفكرة، وبعدين نحسنها خطوة بخطوة زي ما بيحصل في الواقع.
+تعالوا نبدأ بالنسخة البسيطة الأول (`02-ci-lint-typecheck-test.yml`) عشان نفهم الفكرة، وبعدين نقارنها بالنسخة الكاملة في `.github/workflows/ci.yml` زي ما بيحصل في الواقع.
 
 ```yaml
 name: CI
@@ -39,21 +37,11 @@ permissions:
   - `npm ci` (Clean Install) بتمسح `node_modules` وتنزل **بالحرف** اللي مكتوب في `package-lock.json`، ولو لقيت أي فرق بينه وبين `package.json` تفشل فوراً، وكمان أسرع في الـ CI. يعني دايماً في الـ CI/CD: **`npm ci` مش `npm install`!**
 - وبعدها بالترتيب: `npm run lint` ← `npm run typecheck` ← `npm test` ← `npm run build`.
 
-يلا نعمل push ونشوف أول تشغيل بياخد قد إيه.
+`[SCREEN: Browser — GitHub Actions tab — open the latest green CI run]`
 
-`[COMMAND]`
-```powershell
-git rm .github/workflows/hello.yml
-git add .github/workflows/ci.yml
-git commit -m "ci: add basic lint, typecheck, test, and build workflow"
-git push origin main
-```
+*(وكمان لما تعمل push للنسخة البسيطة دي عندك، هتلاحظ إنها بتشتغل ورا بعض — بس في `ci.yml` الكاملة اللي هنفتحها دلوقتي هتلاقيها أسرع وأنضف بكتير!)*
 
-`[SCREEN: Browser — GitHub Actions tab]`
-
-`[PAUSE: 10s — watch the job run and point out the total duration and npm ci duration]`
-
-تمام، اشتغلت وبقت خضراء! بس بص كده على شوية مشاكل لو سبنا الملف بالمنظر ده في شركة كبيرة:
+بص كده على المشاكل الأربعة لو سبنا النسخة البسيطة (`02`) في شركة كبيرة:
 1. كل حاجة شغالة **ورا بعض** في job واحدة (sequential) — مع إن الـ lint والـ tests ملهمش علاقة ببعض وممكن يشتغلوا **parallel**!
 2. كل مرة `npm ci` بينزل كل الـ packages من الإنترنت من الصفر! لو مشروعك فيه 800MB packages، هتقعد تستنى دقيقتين كل push.
 3. إحنا بنختبر على Node 22 بس. طب لو زميلك في الفريق لسه شغال على Node 20 LTS أو الـ production Node 20؟
@@ -147,20 +135,11 @@ GitHub بيشغّل **اتنين runners في نفس الوقت**: واحد عل
 
 الـ **Artifact** عبارة عن ملف أو فولدر (زي `coverage/` أو `dist/`) بتحتفظ بيه GitHub Actions بعد ما الـ runner يتمسح، وتقدر تحمله من صفحة الـ Run لمدة 7 أيام (`retention-days: 7` عشان منضيعش storage). وعملنا `if: matrix.node-version == '22'` عشان نرفع تقرير واحد بس مش اتنين مكررين بنفس الاسم.
 
-يلا نعمل push للـ `ci.yml` الجديد — وكمان نعمل push تاني صغيرة بسرعة بعده عشان نشوف الـ **concurrency** والـ **cache hit** بعنينا!
+`[SCREEN: Browser — GitHub Actions tab — open the completed CI run summary]`
 
-`[COMMAND]`
-```powershell
-git add .github/workflows/ci.yml
-git commit -m "ci: add caching, concurrency, parallel jobs, matrix, artifacts, and audit"
-git push origin main
-```
+*(ولما تطبق التعديلات دي وتعمل pushين ورا بعض، هتلاقي GitHub يلغي الـ run القديم لوحده ويطلعلك `Cache restored` في الـ logs!)*
 
-`[SCREEN: Browser — GitHub Actions tab]`
-
-`[PAUSE: 12s — show the visual graph of parallel jobs converging into Build TypeScript]`
-
-شوفوا الرسمة الحلوة اللي GitHub Actions رسمها لوحده!
+شوفوا الرسمة الحلوة اللي GitHub Actions رسمها في الـ run بتاعتنا:
 `Lint & Typecheck` و `Test (Node 20)` و `Test (Node 22)` و `Dependency Audit` شغالين **جنب بعض parallel**، والأسهم طالعة من `Lint` و `Test` رايحة لـ **`Build TypeScript`**.
 
 ولو فتحنا الـ Summary بتاعت الـ run، ننزل تحت نلاقي **Artifacts**:
