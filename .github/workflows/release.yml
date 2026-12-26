@@ -142,7 +142,7 @@ jobs:
           strip_components: 0
 
       - name: Deploy SemVer release to production (port 26436)
-        uses: appleboy/ssh-action@v1.2.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
         with:

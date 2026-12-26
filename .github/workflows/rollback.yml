@@ -41,7 +41,7 @@ jobs:
           strip_components: 0
 
       - name: Switch production symlink on altare (port 26436)
-        uses: appleboy/ssh-action@v1.2.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         with:

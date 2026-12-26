@@ -152,7 +152,7 @@ jobs:
           strip_components: 0
 
       - name: Deploy & smoke-test staging (port 28816)
-        uses: appleboy/ssh-action@v1.2.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           RELEASE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
         with:
@@ -201,7 +201,7 @@ jobs:
           strip_components: 0
 
       - name: Deploy & healthcheck production with auto-rollback (port 26436)
-        uses: appleboy/ssh-action@v1.2.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           RELEASE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
         with:
