@@ -514,9 +514,9 @@
         </svg>
       </section>
 
-      <!-- Slide 6: Parallel Jobs & Matrix -->
-      <section class="slide" data-notes="وضح الفرق بين job ورا job وبين jobs parallel، وليه matrix بتحميك لو جهاز زميلك Node 20 والسيرفر Node 22.">
-        <p class="eyebrow">Chapter 3 · Fast CI</p>
+      <!-- Slide 9: Parallel Jobs & Matrix -->
+      <section class="slide" data-notes="وضح إننا بنحل مشكلة واحدة في المرة: بطء → cache، ترتيب → parallel، نسخ Node → matrix.">
+        <p class="eyebrow">Chapter 5 · Upgrade CI</p>
         <h2>Caching, Parallel Jobs &amp; Matrix Strategy</h2>
         <div class="grid-3">
           <div class="box"><h3><code>npm ci</code> + Cache</h3><p>Reproducible installs from <code>package-lock.json</code>. Caching skips re-downloading packages every run.</p></div>
@@ -525,34 +525,34 @@
         </div>
       </section>
 
-      <!-- Slide 7: Multi-stage Docker -->
-      <section class="slide" data-notes="اشرح ليه بنقسم الـ Dockerfile لمرحلتين: builder فيه TypeScript و devDependencies، و runner خفيف ومش root.">
-        <p class="eyebrow">Chapter 5 · Containers</p>
+      <!-- Slide 10: Multi-stage Docker -->
+      <section class="slide" data-notes="ابدأ بفكرة مرحلتين بسيطة (builder + runner)، وخبي مفاجأة الـ stage التالتة (deps + apk upgrade + strip npm) لحد شابتر الـ Trivy عشان توصل ببساطة!">
+        <p class="eyebrow">Chapters 6 &amp; 7 · Containers</p>
         <h2>Multi-Stage Docker + Immutable Tags</h2>
         <div class="grid-2">
           <div class="box">
-            <h3>Stage 1: <code>builder</code></h3>
+            <h3>Start Simple (2 Stages)</h3>
             <ul>
-              <li>Installs all dependencies (<code>npm ci</code>)</li>
-              <li>Compiles TypeScript into <code>dist/</code></li>
-              <li>Never ships dev tools to production</li>
+              <li><code>builder</code>: compiles TypeScript into <code>dist/</code></li>
+              <li><code>runner</code>: prod deps + <code>USER node</code> + <code>HEALTHCHECK</code></li>
+              <li><code>.dockerignore</code> keeps <code>.env</code> &amp; keys out</li>
             </ul>
           </div>
           <div class="box">
-            <h3>Stage 2: <code>runner</code></h3>
+            <h3>After Trivy (3 Stages!)</h3>
             <ul>
-              <li>Production deps only (<code>--omit=dev</code>)</li>
-              <li>Runs as non-root <code>USER node</code></li>
-              <li>Bakes <code>APP_VERSION</code> &amp; <code>GIT_SHA</code> + <code>HEALTHCHECK</code></li>
+              <li>Separate <code>deps</code> stage for <code>npm ci --omit=dev</code></li>
+              <li><code>apk upgrade --no-cache</code> patches Alpine CVEs</li>
+              <li>Strip unused <code>npm</code>/<code>yarn</code> → <strong>39 CVEs → 0!</strong></li>
             </ul>
           </div>
         </div>
-        <p class="lead">Tag images with <strong><code>sha-abc1234</code></strong> or <strong><code>1.0.0</code></strong> — never rely only on mutable <code>:latest</code>!</p>
+        <p class="lead">Tag images with <strong><code>sha-abc1234</code></strong> or <strong><code>v1.0.0</code></strong> — never rely only on mutable <code>:latest</code>!</p>
       </section>
 
-      <!-- Slide 8: DevSecOps -->
-      <section class="slide" data-notes="اذكر حادثة Trivy في 2026 كمثال عملي ليه الـ supply-chain security مهمة والـ SHA pinning بيحمي الفرق.">
-        <p class="eyebrow">Chapter 6 · DevSecOps</p>
+      <!-- Slide 11: DevSecOps -->
+      <section class="slide" data-notes="اذكر حادثة Trivy في 2026 كمعلومة bonus لمستوى Senior بعد ما تخلص الـ 3 قواعد البسيطة.">
+        <p class="eyebrow">Chapter 7 · Security Made Simple</p>
         <h2>4 Security Habits Every Team Expects</h2>
         <div class="grid-2">
           <div class="box"><h3>Trivy + CodeQL + Dependabot</h3><p>Scan Docker images, source code (SAST), and outdated packages automatically every week.</p></div>
@@ -562,9 +562,9 @@
         </div>
       </section>
 
-      <!-- Slide 9: Rollback & SemVer -->
-      <section class="slide" data-notes="السر في الـ rollback السريع مش سحر: كل image محفوظة في GHCR بـ tag ثابت، فبنبدل الـ container بس في ثواني!">
-        <p class="eyebrow">Chapters 7 &amp; 8 · Reliability</p>
+      <!-- Slide 12: Rollback & SemVer -->
+      <section class="slide" data-notes="السر في الـ rollback السريع مش سحر: كل release محفوظة في فولدر ثابت وعلى GHCR بـ tag ثابت، فبنبدل الـ symlink بس في ثواني!">
+        <p class="eyebrow">Chapters 8 &amp; 9 · Reliability</p>
         <h2>SemVer Tags &amp; 30-Second Rollbacks</h2>
         <div class="grid-3">
           <div class="box"><h3><code>vMAJOR.MINOR.PATCH</code></h3><p><code>v1.0.0</code> -> <code>v1.1.0</code> triggers automated GitHub Release notes + tagged Docker image.</p></div>
