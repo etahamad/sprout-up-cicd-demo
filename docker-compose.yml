@@ -1,0 +1,31 @@
+services:
+  sprout-up:
+    image: ${IMAGE_NAME:-ghcr.io/etahamad/sprout-up-cicd-demo}:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0-local}
+        GIT_SHA: ${GIT_SHA:-local}
+    container_name: ${CONTAINER_NAME:-sprout-up-prod}
+    restart: unless-stopped
+    ports:
+      # Production uses external port 26436 mapped to container port 3000.
+      # For staging, set BIND_HOST=127.0.0.1 and HOST_PORT=26435 so no extra firewall port is required.
+      - "${BIND_HOST:-0.0.0.0}:${HOST_PORT:-26436}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_ENV: ${APP_ENV:-production}
+      APP_VERSION: ${APP_VERSION:-1.0.0-local}
+      GIT_SHA: ${GIT_SHA:-local}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health | grep -q '\"status\":\"ok\"'"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

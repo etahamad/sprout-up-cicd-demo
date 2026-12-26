@@ -1,0 +1,5 @@
+# Code owners for automatic pull request review requests.
+* @etahamad
+/.github/workflows/ @etahamad
+/Dockerfile @etahamad
+/scripts/ @etahamad

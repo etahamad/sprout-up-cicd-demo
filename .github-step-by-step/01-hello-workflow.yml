@@ -1,0 +1,19 @@
+# Step 01 — Your very first GitHub Actions workflow (Chapter 2)
+name: Hello Sprout Up
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  greet:
+    name: Say Hello
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print greeting and runner info
+        run: |
+          echo "Ahlan ya handasa from Sprout Up CI!"
+          echo "OS: $(uname -s -m)"
+          echo "Branch: ${GITHUB_REF_NAME}"
+          echo "Commit: ${GITHUB_SHA}"

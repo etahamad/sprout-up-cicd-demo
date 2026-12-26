@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Sprout Up | CI/CD with GitHub Actions — Visual Slides</title>
+    <style>
+      :root {
+        --bg-light: #f3f7f4;
+        --bg-dark: #0a120e;
+        --card-light: #ffffff;
+        --card-dark: #111e17;
+        --ink-light: #0e2016;
+        --ink-dark: #eef7f1;
+        --muted-light: #3e5848;
+        --muted-dark: #a6c3b1;
+        --line-light: #c2d4c8;
+        --line-dark: #2a4234;
+        --brand-light: #0e6f44;
+        --brand-dark: #4de097;
+        --brand-ink-light: #ffffff;
+        --brand-ink-dark: #062114;
+        --accent-light: #0f4c81;
+        --accent-dark: #74b9ff;
+        --warn-light: #9a4d00;
+        --warn-dark: #ffc069;
+
+        --bg: var(--bg-light);
+        --card: var(--card-light);
+        --ink: var(--ink-light);
+        --muted: var(--muted-light);
+        --line: var(--line-light);
+        --brand: var(--brand-light);
+        --brand-ink: var(--brand-ink-light);
+        --accent: var(--accent-light);
+        --warn: var(--warn-light);
+
+        color-scheme: light dark;
+        accent-color: var(--brand);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: var(--bg-dark);
+          --card: var(--card-dark);
+          --ink: var(--ink-dark);
+          --muted: var(--muted-dark);
+          --line: var(--line-dark);
+          --brand: var(--brand-dark);
+          --brand-ink: var(--brand-ink-dark);
+          --accent: var(--accent-dark);
+          --warn: var(--warn-dark);
+        }
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --card: light-dark(var(--card-light), var(--card-dark));
+          --ink: light-dark(var(--ink-light), var(--ink-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --line: light-dark(var(--line-light), var(--line-dark));
+          --brand: light-dark(var(--brand-light), var(--brand-dark));
+          --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --warn: light-dark(var(--warn-light), var(--warn-dark));
+        }
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      header, footer {
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      footer {
+        border-bottom: 0;
+        border-top: 1px solid var(--line);
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .logo-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: var(--brand);
+        color: var(--brand-ink);
+        display: grid;
+        place-items: center;
+        font-size: 0.8rem;
+      }
+
+      main {
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+      }
+
+      .slide {
+        display: none;
+        width: min(1120px, 100%);
+        min-height: min(640px, 72svh);
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(1.5rem, 4vw, 3.25rem);
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+
+      .slide.active {
+        display: flex;
+      }
+
+      .eyebrow {
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--brand);
+        margin: 0;
+      }
+
+      h1, h2 {
+        margin: 0;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      h1 { font-size: clamp(2.1rem, 4.5vw, 3.6rem); }
+      h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+
+      p.lead {
+        margin: 0;
+        font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+        color: var(--muted);
+        max-width: 65ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .box {
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 1.25rem;
+        background: var(--bg);
+      }
+
+      .box h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1.15rem;
+        color: var(--brand);
+      }
+
+      .box p, .box li {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--ink);
+      }
+
+      .box ul {
+        margin: 0.5rem 0 0;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .diagram {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      button {
+        font: inherit;
+        font-weight: 700;
+        min-height: 38px;
+        padding: 0.45rem 0.9rem;
+        border-radius: 8px;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: var(--brand);
+        color: var(--brand-ink);
+        border-color: transparent;
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .notes-panel {
+        width: min(1120px, 100%);
+        margin: 0 auto 1rem;
+        padding: 0.9rem 1.25rem;
+        border: 1.5px dashed var(--warn);
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 0.95rem;
+        direction: rtl;
+        text-align: right;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: var(--bg);
+        padding: 0.1rem 0.35rem;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        font-size: 0.92em;
+      }
+
+      @media (forced-colors: active) {
+        .slide, .box, button {
+          border-color: CanvasText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <span class="logo-dot" aria-hidden="true">SU</span>
+        <span>Sprout Up · CI/CD with GitHub Actions</span>
+      </div>
+      <div class="controls">
+        <button id="notes-btn" type="button" aria-expanded="false">Notes (N)</button>
+        <button id="prev-btn" type="button" aria-label="Previous slide">← Prev</button>
+        <span id="counter" role="status" aria-live="polite" style="font-weight:700;min-width:60px;text-align:center;">1 / 10</span>
+        <button id="next-btn" class="primary" type="button" aria-label="Next slide">Next →</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Slide 1: Cover -->
+      <section class="slide active" data-notes="مقدمة سريعة: رحب بالطلبة والخريجين الجدد، ووضح إننا في الساعتين دول هنبني pipeline حقيقية من الصفر لحد سيرفر لايف.">
+        <p class="eyebrow">Sprout Up · 2-Hour Technical Course</p>
+        <h1>CI/CD with GitHub Actions</h1>
+        <p class="lead">From your first <code>git push</code> to automated testing, hardened Docker images, security scanning, staging approval, and production deployment on a real VPS.</p>
+        <div class="grid-3">
+          <div class="box"><h3>Audience</h3><p>CS students &amp; fresh graduates in Egypt</p></div>
+          <div class="box"><h3>Stack</h3><p>Node.js · TypeScript · Express · Vitest · Docker</p></div>
+          <div class="box"><h3>Live Target</h3><p>GHCR + VPS over SSH (port <code>26436</code>)</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 2: The Problem -->
+      <section class="slide" data-notes="اسأل الطلبة: مين قبل كده قال 'شغال على جهازي'؟ أو رفع كود ووقع السيرفر يوم الخميس بالليل؟ ده السبب اللي عشان خاطر اتعمل الـ CI/CD.">
+        <p class="eyebrow">Chapter 1 · Why CI/CD Exists</p>
+        <h2>“It works on my machine…”</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Without CI/CD (Manual Chaos)</h3>
+            <ul>
+              <li>Copying files over FTP/SSH manually</li>
+              <li>Forgetting to run tests before merging</li>
+              <li>Missing env vars or wrong Node version</li>
+              <li>No easy way to roll back a broken deploy</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>With CI/CD (Predictable Automation)</h3>
+            <ul>
+              <li>Every PR runs lint, typecheck, tests &amp; build</li>
+              <li>Broken code is blocked before reaching <code>main</code></li>
+              <li>Immutable Docker images built once, deployed anywhere</li>
+              <li>1-click rollback in under 30 seconds</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: CI vs Delivery vs Deployment -->
+      <section class="slide" data-notes="دي أشهر سؤال إنترفيو لـ fresh grad! ركز على الفرق بين Delivery (زرار approve) و Deployment (أوتوماتيك بالكامل).">
+        <p class="eyebrow">Chapter 1 · Interview Classic</p>
+        <h2>CI vs Continuous Delivery vs Continuous Deployment</h2>
+        <svg class="diagram" viewBox="0 0 960 230" role="img" aria-label="Comparison diagram of CI, Continuous Delivery, and Continuous Deployment stages">
+          <title>CI versus Continuous Delivery versus Continuous Deployment</title>
+          <rect x="10" y="20" width="940" height="58" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+          <text x="30" y="55" fill="currentColor" font-size="18" font-weight="800">CI</text>
+          <rect x="200" y="32" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="275" y="55" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">Lint &amp; Test</text>
+          <text x="368" y="55" fill="currentColor" font-size="20">→</text>
+          <rect x="395" y="32" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="470" y="55" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">Build Artifact</text>
+
+          <rect x="10" y="92" width="940" height="58" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+          <text x="30" y="127" fill="currentColor" font-size="17" font-weight="800">Delivery</text>
+          <rect x="200" y="104" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="275" y="127" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">CI + Scan</text>
+          <text x="368" y="127" fill="currentColor" font-size="20">→</text>
+          <rect x="395" y="104" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="470" y="127" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">Staging Auto</text>
+          <text x="563" y="127" fill="currentColor" font-size="20">→</text>
+          <rect x="590" y="104" width="150" height="34" rx="7" fill="var(--warn)"/>
+          <text x="665" y="127" text-anchor="middle" fill="#111" font-size="15" font-weight="800">Human Approve</text>
+          <text x="758" y="127" fill="currentColor" font-size="20">→</text>
+          <rect x="785" y="104" width="145" height="34" rx="7" fill="var(--accent)"/>
+          <text x="857" y="127" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Prod :26436</text>
+
+          <rect x="10" y="164" width="940" height="58" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+          <text x="30" y="199" fill="currentColor" font-size="17" font-weight="800">Deployment</text>
+          <rect x="200" y="176" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="275" y="199" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">CI + Scan</text>
+          <text x="368" y="199" fill="currentColor" font-size="20">→</text>
+          <rect x="395" y="176" width="150" height="34" rx="7" fill="var(--brand)"/>
+          <text x="470" y="199" text-anchor="middle" fill="var(--brand-ink)" font-size="15" font-weight="700">Staging Auto</text>
+          <text x="563" y="199" fill="currentColor" font-size="20">→</text>
+          <rect x="590" y="176" width="340" height="34" rx="7" fill="var(--accent)"/>
+          <text x="760" y="199" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Fully Automated to Production</text>
+        </svg>
+        <p class="lead">Today we build <strong>Continuous Delivery</strong> with a real GitHub Environment approval gate — safest default for teams shipping to production.</p>
+      </section>
+
+      <!-- Slide 4: GitHub Actions Anatomy -->
+      <section class="slide" data-notes="اشرح الـ hierarchy بالترتيب: Event يشغل Workflow جواها Jobs (شغالة parallel على Runners) وجوه كل Job فيه Steps بالترتيب.">
+        <p class="eyebrow">Chapter 1 · Core Concepts</p>
+        <h2>GitHub Actions Anatomy</h2>
+        <div class="grid-3">
+          <div class="box"><h3>1. Event (<code>on:</code>)</h3><p>What triggers the run: <code>push</code>, <code>pull_request</code>, <code>tags</code>, <code>schedule</code>, or <code>workflow_dispatch</code>.</p></div>
+          <div class="box"><h3>2. Workflow</h3><p>A YAML file inside <code>.github/workflows/</code> describing the whole automation.</p></div>
+          <div class="box"><h3>3. Job &amp; Runner</h3><p>Each job runs on a fresh VM (e.g. <code>ubuntu-latest</code>) in parallel unless connected via <code>needs:</code>.</p></div>
+          <div class="box"><h3>4. Steps</h3><p>Sequential commands (<code>run:</code>) or reusable actions (<code>uses:</code>) inside one job.</p></div>
+          <div class="box"><h3>5. Secrets &amp; Vars</h3><p>Encrypted credentials (<code>secrets.*</code>) vs non-sensitive config (<code>vars.*</code>).</p></div>
+          <div class="box"><h3>6. Concurrency</h3><p>Cancel stale CI runs; never cancel an active production deploy.</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 5: Full Pipeline Blueprint -->
+      <section class="slide" data-notes="دي الخريطة الكاملة اللي هنبنيها في الساعتين. كل ما نخلص chapter ارجع لها دقيقة عشان الطالب يشوف هو وصل فين.">
+        <p class="eyebrow">Master Architecture</p>
+        <h2>What We’re Building End-to-End</h2>
+        <svg class="diagram" viewBox="0 0 980 210" role="img" aria-label="End to end pipeline from GitHub PR through CI, Docker GHCR, Trivy, Staging, Approval, Production port 26436, and Discord alert">
+          <title>End-to-end Sprout Up CI/CD pipeline</title>
+          <g font-size="14" font-weight="700" text-anchor="middle">
+            <rect x="10" y="60" width="108" height="80" rx="10" fill="var(--bg)" stroke="var(--brand)" stroke-width="2.5"/>
+            <text x="64" y="96" fill="currentColor">PR / Push</text>
+            <text x="64" y="118" fill="var(--muted)" font-size="12">main / v*.*.*</text>
+
+            <text x="134" y="106" fill="currentColor" font-size="22">→</text>
+
+            <rect x="150" y="60" width="132" height="80" rx="10" fill="var(--brand)"/>
+            <text x="216" y="96" fill="var(--brand-ink)">CI Checks</text>
+            <text x="216" y="118" fill="var(--brand-ink)" font-size="12">Lint · TS · Matrix</text>
+
+            <text x="298" y="106" fill="currentColor" font-size="22">→</text>
+
+            <rect x="314" y="60" width="132" height="80" rx="10" fill="var(--brand)"/>
+            <text x="380" y="96" fill="var(--brand-ink)">Docker + Scan</text>
+            <text x="380" y="118" fill="var(--brand-ink)" font-size="12">Trivy · GHCR</text>
+
+            <text x="462" y="106" fill="currentColor" font-size="22">→</text>
+
+            <rect x="478" y="60" width="128" height="80" rx="10" fill="var(--accent)"/>
+            <text x="542" y="96" fill="#fff">Staging</text>
+            <text x="542" y="118" fill="#fff" font-size="12">127.0.0.1:26435</text>
+
+            <text x="622" y="106" fill="currentColor" font-size="22">→</text>
+
+            <rect x="638" y="60" width="110" height="80" rx="10" fill="var(--warn)"/>
+            <text x="693" y="96" fill="#111">Approve</text>
+            <text x="693" y="118" fill="#111" font-size="12">Environment</text>
+
+            <text x="764" y="106" fill="currentColor" font-size="22">→</text>
+
+            <rect x="780" y="60" width="188" height="80" rx="10" fill="var(--accent)"/>
+            <text x="874" y="96" fill="#fff">Prod (altare)</text>
+            <text x="874" y="118" fill="#fff" font-size="12">:26436 + /health + Rollback</text>
+
+            <text x="500" y="180" fill="var(--muted)" font-size="14">Parallel Security: CodeQL (SAST) · Dependabot · Discord Webhook Notifications · Reusable Workflows</text>
+          </g>
+        </svg>
+      </section>
+
+      <!-- Slide 6: Parallel Jobs & Matrix -->
+      <section class="slide" data-notes="وضح الفرق بين job ورا job وبين jobs parallel، وليه matrix بتحميك لو جهاز زميلك Node 20 والسيرفر Node 22.">
+        <p class="eyebrow">Chapter 3 · Fast CI</p>
+        <h2>Caching, Parallel Jobs &amp; Matrix Strategy</h2>
+        <div class="grid-3">
+          <div class="box"><h3><code>npm ci</code> + Cache</h3><p>Reproducible installs from <code>package-lock.json</code>. Caching skips re-downloading packages every run.</p></div>
+          <div class="box"><h3>Matrix Builds</h3><p>Test Node <strong>20</strong> and <strong>22</strong> simultaneously with <code>fail-fast: false</code> to see all failures at once.</p></div>
+          <div class="box"><h3><code>needs:</code> &amp; Artifacts</h3><p>Run <code>build</code> only after checks pass. Upload <code>coverage/</code> and <code>dist/</code> to inspect later.</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 7: Multi-stage Docker -->
+      <section class="slide" data-notes="اشرح ليه بنقسم الـ Dockerfile لمرحلتين: builder فيه TypeScript و devDependencies، و runner خفيف ومش root.">
+        <p class="eyebrow">Chapter 5 · Containers</p>
+        <h2>Multi-Stage Docker + Immutable Tags</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Stage 1: <code>builder</code></h3>
+            <ul>
+              <li>Installs all dependencies (<code>npm ci</code>)</li>
+              <li>Compiles TypeScript into <code>dist/</code></li>
+              <li>Never ships dev tools to production</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Stage 2: <code>runner</code></h3>
+            <ul>
+              <li>Production deps only (<code>--omit=dev</code>)</li>
+              <li>Runs as non-root <code>USER node</code></li>
+              <li>Bakes <code>APP_VERSION</code> &amp; <code>GIT_SHA</code> + <code>HEALTHCHECK</code></li>
+            </ul>
+          </div>
+        </div>
+        <p class="lead">Tag images with <strong><code>sha-abc1234</code></strong> or <strong><code>1.0.0</code></strong> — never rely only on mutable <code>:latest</code>!</p>
+      </section>
+
+      <!-- Slide 8: DevSecOps -->
+      <section class="slide" data-notes="اذكر حادثة Trivy في 2026 كمثال عملي ليه الـ supply-chain security مهمة والـ SHA pinning بيحمي الفرق.">
+        <p class="eyebrow">Chapter 6 · DevSecOps</p>
+        <h2>4 Security Habits Every Team Expects</h2>
+        <div class="grid-2">
+          <div class="box"><h3>Trivy + CodeQL + Dependabot</h3><p>Scan Docker images, source code (SAST), and outdated packages automatically every week.</p></div>
+          <div class="box"><h3>Least-Privilege <code>permissions:</code></h3><p>Default to <code>contents: read</code>. Grant <code>packages: write</code> only to the push job.</p></div>
+          <div class="box"><h3>No Untrusted Interpolation</h3><p>Never paste <code>${{ github.event.pull_request.title }}</code> directly inside <code>run:</code> — pass via <code>env:</code>.</p></div>
+          <div class="box"><h3>Pin Actions to Commit SHA</h3><p>Tags can be moved or hijacked (like the 2026 Trivy tag incident). Commit SHAs are immutable.</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 9: Rollback & SemVer -->
+      <section class="slide" data-notes="السر في الـ rollback السريع مش سحر: كل image محفوظة في GHCR بـ tag ثابت، فبنبدل الـ container بس في ثواني!">
+        <p class="eyebrow">Chapters 7 &amp; 8 · Reliability</p>
+        <h2>SemVer Tags &amp; 30-Second Rollbacks</h2>
+        <div class="grid-3">
+          <div class="box"><h3><code>vMAJOR.MINOR.PATCH</code></h3><p><code>v1.0.0</code> -> <code>v1.1.0</code> triggers automated GitHub Release notes + tagged Docker image.</p></div>
+          <div class="box"><h3>Auto-Rollback</h3><p>If <code>/health</code> fails after deploy, the script immediately restarts the previous container image.</p></div>
+          <div class="box"><h3>Manual Rollback</h3><p>Trigger <code>Rollback Production</code> with <code>image_tag: 1.0.0</code> — dashboard reverts live on port <code>26436</code>.</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 10: Fresh Grad Career Checklist -->
+      <section class="slide" data-notes="اختم بنصائح عملية للـ CV والإنترفيو، وخليهم يبنوا الـ repo ده على حسابهم ويكتبوا README نضيف.">
+        <p class="eyebrow">Wrap-Up · Sprout Up</p>
+        <h2>Ready for Your First Technical Interview</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Put This on Your CV / GitHub</h3>
+            <ul>
+              <li>Link your own fork with green CI badges</li>
+              <li>Show real PR history (red check -> green fix)</li>
+              <li>Include a multi-stage Dockerfile + Trivy scan</li>
+              <li>Document your deploy &amp; rollback flow</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Next Steps to Explore</h3>
+            <ul>
+              <li>Add PostgreSQL via GitHub Actions <code>services:</code></li>
+              <li>Nginx reverse proxy + HTTPS with Let’s Encrypt</li>
+              <li>OIDC keyless cloud auth (AWS / GCP / Azure)</li>
+              <li>Blue-Green / Canary deployments &amp; Kubernetes</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lead">Keep shipping safely. See you in the next <strong>Sprout Up</strong> course!</p>
+      </section>
+    </main>
+
+    <aside id="notes-panel" class="notes-panel" hidden></aside>
+
+    <footer>
+      <span>Use <code>←</code> / <code>→</code> keys to change slides · <code>N</code> toggles Egyptian Arabic presenter notes</span>
+      <span>Sprout Up · Altare VPS · Port <code>26436</code></span>
+    </footer>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const notesBtn = document.getElementById('notes-btn');
+      const notesPanel = document.getElementById('notes-panel');
+      const counter = document.getElementById('counter');
+
+      let current = 0;
+      let showNotes = false;
+
+      function render() {
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('active', idx === current);
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        notesPanel.textContent = slides[current].dataset.notes || '';
+        notesPanel.hidden = !showNotes;
+        notesBtn.setAttribute('aria-expanded', String(showNotes));
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (current > 0) {
+          current -= 1;
+          render();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (current < slides.length - 1) {
+          current += 1;
+          render();
+        }
+      });
+
+      notesBtn.addEventListener('click', () => {
+        showNotes = !showNotes;
+        render();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          if (current < slides.length - 1) { current += 1; render(); }
+        } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          if (current > 0) { current -= 1; render(); }
+        } else if (event.key.toLowerCase() === 'n') {
+          showNotes = !showNotes;
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

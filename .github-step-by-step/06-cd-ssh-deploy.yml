@@ -1,0 +1,42 @@
+# Step 06 — Minimal CD deploy over SSH to altare port 26436 (Chapter 7)
+name: Simple SSH Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_APP_URL }}
+    steps:
+      - name: Deploy container via SSH
+        uses: appleboy/ssh-action@v1.2.3
+        env:
+          IMAGE_FULL: ghcr.io/${{ github.repository }}:latest
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: IMAGE_FULL,GHCR_USER,GHCR_TOKEN
+          script_stop: true
+          script: |
+            set -euo pipefail
+            IMAGE_LOWER="$(echo "${IMAGE_FULL}" | tr '[:upper:]' '[:lower:]')"
+            printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin >/dev/null
+            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+            docker pull "${IMAGE_LOWER}"
+            docker rm -f sprout-up-prod >/dev/null 2>&1 || true
+            docker run -d --name sprout-up-prod --restart unless-stopped \
+              -p 0.0.0.0:26436:3000 \
+              -e APP_ENV=production \
+              "${IMAGE_LOWER}"
+            sleep 3
+            curl -fsS http://127.0.0.1:26436/health

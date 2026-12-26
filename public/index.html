@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Sprout Up | CI/CD Live Demo Catalog</title>
+    <style>
+      :root {
+        --bg-light: #f4f7f5;
+        --bg-dark: #0b120e;
+        --surface-light: #ffffff;
+        --surface-dark: #131f18;
+        --surface-alt-light: #ebf2ee;
+        --surface-alt-dark: #1b2c22;
+        --border-light: #cad8cf;
+        --border-dark: #2c4335;
+        --text-light: #102016;
+        --text-dark: #ecf5ef;
+        --muted-light: #435c4c;
+        --muted-dark: #a6bfb0;
+        --brand-light: #116b43;
+        --brand-dark: #4de097;
+        --brand-contrast-light: #ffffff;
+        --brand-contrast-dark: #062114;
+        --warn-light: #8a4b00;
+        --warn-dark: #ffbe66;
+        --err-light: #a11d24;
+        --err-dark: #ff8c91;
+
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-alt: var(--surface-alt-light);
+        --border: var(--border-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --brand: var(--brand-light);
+        --brand-contrast: var(--brand-contrast-light);
+        --warn: var(--warn-light);
+        --err: var(--err-light);
+
+        color-scheme: light dark;
+        accent-color: var(--brand);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-alt: var(--surface-alt-dark);
+          --border: var(--border-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --brand: var(--brand-dark);
+          --brand-contrast: var(--brand-contrast-dark);
+          --warn: var(--warn-dark);
+          --err: var(--err-dark);
+        }
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --brand: light-dark(var(--brand-light), var(--brand-dark));
+          --brand-contrast: light-dark(var(--brand-contrast-light), var(--brand-contrast-dark));
+          --warn: light-dark(var(--warn-light), var(--warn-dark));
+          --err: light-dark(var(--err-light), var(--err-dark));
+        }
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+
+      .skip-link:where(:not(:focus-within, :active)) {
+        position: absolute;
+        clip-path: inset(50%);
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        white-space: nowrap;
+      }
+
+      .skip-link:focus-visible {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 10;
+        background: var(--brand);
+        color: var(--brand-contrast);
+        padding: 0.5rem 0.9rem;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--brand);
+        color: var(--brand-contrast);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .subtitle {
+        margin: 0.15rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1.5px solid var(--brand);
+        color: var(--text);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .telemetry {
+        margin: 1.25rem 0 1.75rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.85rem;
+      }
+
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+      }
+
+      .metric-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 0 0 0.25rem;
+      }
+
+      .metric-value {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+        word-break: break-word;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        align-items: end;
+        margin-bottom: 1.25rem;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 180px;
+        flex: 1;
+      }
+
+      label {
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      input, select, textarea, button {
+        font: inherit;
+      }
+
+      input, select, textarea {
+        background: var(--surface);
+        color: var(--text);
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 0.55rem 0.75rem;
+        min-height: 42px;
+      }
+
+      :where(a, button, input, select, textarea):focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      .courses-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+
+      .course-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .course-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .course-card h3 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .course-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .course-footer {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .panel {
+        margin-top: 2rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+      }
+
+      .panel h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.2rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.85rem;
+        margin-top: 1rem;
+      }
+
+      .full-row {
+        grid-column: 1 / -1;
+      }
+
+      button.primary {
+        background: var(--brand);
+        color: var(--brand-contrast);
+        border: 1.5px solid transparent;
+        border-radius: 8px;
+        padding: 0.65rem 1.2rem;
+        min-height: 44px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button.primary:hover {
+        filter: brightness(1.06);
+      }
+
+      .feedback {
+        margin-top: 0.85rem;
+        font-weight: 600;
+        min-height: 1.4em;
+      }
+
+      .feedback.error {
+        color: var(--err);
+      }
+
+      .feedback.ok {
+        color: var(--brand);
+      }
+
+      footer {
+        margin-top: 2.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.88rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      @media (forced-colors: active) {
+        .metric, .course-card, .panel, .status-pill, .tag {
+          border-color: CanvasText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a class="skip-link" href="#main-title">Skip to main content</a>
+
+      <header>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SU</div>
+          <div>
+            <h1 id="main-title" tabindex="-1">Sprout Up — Live Course Catalog</h1>
+            <p class="subtitle">CI/CD with GitHub Actions Demo App</p>
+          </div>
+        </div>
+        <div class="status-pill" id="health-pill" role="status" aria-live="polite">
+          <span aria-hidden="true">●</span> Checking service health…
+        </div>
+      </header>
+
+      <main>
+        <section aria-labelledby="deploy-heading">
+          <h2 id="deploy-heading" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;">
+            Deployment Metadata
+          </h2>
+          <div class="telemetry">
+            <div class="metric">
+              <p class="metric-label">Environment</p>
+              <p class="metric-value" id="meta-env">—</p>
+            </div>
+            <div class="metric">
+              <p class="metric-label">Deployed Version</p>
+              <p class="metric-value" id="meta-version">—</p>
+            </div>
+            <div class="metric">
+              <p class="metric-label">Git Commit SHA</p>
+              <p class="metric-value" id="meta-sha">—</p>
+            </div>
+            <div class="metric">
+              <p class="metric-label">Uptime</p>
+              <p class="metric-value" id="meta-uptime">—</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="catalog-heading">
+          <h2 id="catalog-heading">Course Tracks</h2>
+          <div class="controls">
+            <div class="field">
+              <label for="search-input">Search courses</label>
+              <input id="search-input" type="search" placeholder="e.g. Docker, Git, Vitest">
+            </div>
+            <div class="field" style="max-width:220px;">
+              <label for="level-select">Level</label>
+              <select id="level-select">
+                <option value="">All levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+          <ul class="courses-grid" id="courses-list" role="list"></ul>
+          <p id="empty-state" hidden style="color:var(--muted);">No courses match your filter.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="add-course-heading">
+          <h2 id="add-course-heading">Add a Course (Live API Test)</h2>
+          <p class="subtitle">Calls <code>POST /api/courses</code> and validates input on the server.</p>
+          <form id="add-course-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="course-title">Title</label>
+                <input id="course-title" name="title" required minlength="3" maxlength="80" placeholder="Linux Shell Mastery">
+              </div>
+              <div class="field">
+                <label for="course-track">Track</label>
+                <input id="course-track" name="track" required minlength="2" maxlength="40" placeholder="Infrastructure">
+              </div>
+              <div class="field">
+                <label for="course-level">Level</label>
+                <select id="course-level" name="level" required>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="course-hours">Duration (hours)</label>
+                <input id="course-hours" name="durationHours" type="number" min="0.5" max="100" step="0.5" value="2" required>
+              </div>
+              <div class="field full-row">
+                <label for="course-summary">Summary</label>
+                <textarea id="course-summary" name="summary" rows="2" maxlength="240" placeholder="Short description for students..."></textarea>
+              </div>
+            </div>
+            <div style="margin-top:1rem;">
+              <button class="primary" type="submit">Add Course</button>
+            </div>
+            <p class="feedback" id="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </main>
+
+      <footer>
+        <span>Sprout Up — Built for CS Students &amp; Fresh Graduates in Egypt</span>
+        <span>Endpoints: <code>/health</code> · <code>/api/version</code> · <code>/api/courses</code></span>
+      </footer>
+    </div>
+
+    <script>
+      const healthPill = document.getElementById('health-pill');
+      const metaEnv = document.getElementById('meta-env');
+      const metaVersion = document.getElementById('meta-version');
+      const metaSha = document.getElementById('meta-sha');
+      const metaUptime = document.getElementById('meta-uptime');
+      const coursesList = document.getElementById('courses-list');
+      const emptyState = document.getElementById('empty-state');
+      const searchInput = document.getElementById('search-input');
+      const levelSelect = document.getElementById('level-select');
+      const addForm = document.getElementById('add-course-form');
+      const formFeedback = document.getElementById('form-feedback');
+
+      async function loadHealth() {
+        try {
+          const res = await fetch('/health');
+          if (!res.ok) throw new Error('Health endpoint failed');
+          const data = await res.json();
+          metaEnv.textContent = String(data.environment || 'local').toUpperCase();
+          metaVersion.textContent = data.version || 'dev';
+          metaSha.textContent = (data.commit || 'local').slice(0, 12);
+          metaUptime.textContent = `${data.uptimeSeconds ?? 0}s`;
+          healthPill.textContent = '✓ Healthy & Ready';
+        } catch {
+          healthPill.textContent = '✗ Health check failed';
+        }
+      }
+
+      async function loadCourses() {
+        const params = new URLSearchParams();
+        if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+        if (levelSelect.value) params.set('level', levelSelect.value);
+
+        const res = await fetch(`/api/courses?${params.toString()}`);
+        const data = await res.json();
+        coursesList.replaceChildren();
+
+        if (!data.courses || data.courses.length === 0) {
+          emptyState.hidden = false;
+          return;
+        }
+        emptyState.hidden = true;
+
+        for (const course of data.courses) {
+          const li = document.createElement('li');
+          li.className = 'course-card';
+
+          const meta = document.createElement('div');
+          meta.className = 'course-meta';
+          const track = document.createElement('span');
+          track.className = 'tag';
+          track.textContent = course.track;
+          const level = document.createElement('span');
+          level.className = 'tag';
+          level.textContent = course.level;
+          meta.append(track, level);
+
+          const title = document.createElement('h3');
+          title.textContent = course.title;
+
+          const summary = document.createElement('p');
+          summary.textContent = course.summary;
+
+          const footer = document.createElement('p');
+          footer.className = 'course-footer';
+          footer.textContent = `${course.durationHours}h · ${course.instructor}`;
+
+          li.append(meta, title, summary, footer);
+          coursesList.append(li);
+        }
+      }
+
+      searchInput.addEventListener('input', () => {
+        loadCourses();
+      });
+
+      levelSelect.addEventListener('change', () => {
+        loadCourses();
+      });
+
+      addForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formFeedback.className = 'feedback';
+        formFeedback.textContent = 'Submitting…';
+
+        const payload = {
+          title: document.getElementById('course-title').value,
+          track: document.getElementById('course-track').value,
+          level: document.getElementById('course-level').value,
+          durationHours: Number(document.getElementById('course-hours').value),
+          summary: document.getElementById('course-summary').value,
+        };
+
+        try {
+          const res = await fetch('/api/courses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const body = await res.json();
+          if (!res.ok) {
+            formFeedback.className = 'feedback error';
+            formFeedback.textContent = `✗ ${(body.errors || ['Request failed']).join(' ')}`;
+            return;
+          }
+          formFeedback.className = 'feedback ok';
+          formFeedback.textContent = `✓ Added "${body.course.title}" (${body.course.id}).`;
+          addForm.reset();
+          await loadCourses();
+        } catch {
+          formFeedback.className = 'feedback error';
+          formFeedback.textContent = '✗ Network error while creating course.';
+        }
+      });
+
+      loadHealth();
+      loadCourses();
+      setInterval(loadHealth, 10000);
+    </script>
+  </body>
+</html>

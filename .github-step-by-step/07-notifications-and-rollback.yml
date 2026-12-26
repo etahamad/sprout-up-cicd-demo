@@ -1,0 +1,24 @@
+# Step 07 — Full notification & rollback snippet reference (Chapter 8)
+# Complete live files live at:
+#   .github/workflows/cd.yml        (includes Discord notify job with if: always())
+#   .github/workflows/release.yml   (SemVer tag v*.*.* -> Release + prod deploy)
+#   .github/workflows/rollback.yml  (workflow_dispatch rollback to any image tag)
+#   .github/workflows/reusable-node-ci.yml (workflow_call shared pipeline)
+
+name: Notify Demo Snippet
+
+on:
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    if: always() && env.DISCORD_WEBHOOK_URL != ''
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      STATUS: success
+      TAG: v1.0.0
+    steps:
+      - run: |
+          jq -n --arg content "Sprout Up deploy **${STATUS}** — tag \`${TAG}\`" '{content: $content}' \
+            | curl -fsS -X POST -H "Content-Type: application/json" -d @- "${DISCORD_WEBHOOK_URL}"
