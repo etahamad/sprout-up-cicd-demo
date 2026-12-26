@@ -19,7 +19,7 @@ env:
 
 jobs:
   build-and-scan:
-    name: Build, Scan & Push Image
+    name: Build, Scan & Push (Docker + Release Bundle)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -29,6 +29,7 @@ jobs:
       image_tag: ${{ steps.vars.outputs.image_tag }}
       short_sha: ${{ steps.vars.outputs.short_sha }}
       image_name: ${{ steps.vars.outputs.image_name }}
+      app_version: ${{ steps.vars.outputs.app_version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -41,6 +42,36 @@ jobs:
           echo "short_sha=${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
           echo "image_tag=sha-${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
           echo "image_name=${IMAGE_LOWER}" >> "${GITHUB_OUTPUT}"
+          echo "app_version=0.0.0-sha.${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup Node.js 22 with npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Compile immutable Node.js release bundle
+        env:
+          APP_VERSION: ${{ steps.vars.outputs.app_version }}
+          SHORT_SHA: ${{ steps.vars.outputs.short_sha }}
+        run: |
+          npm ci
+          npm run build
+          mkdir -p release-staging
+          cp -r dist public package.json package-lock.json release-staging/
+          cat > release-staging/.env.release <<EOF
+          APP_VERSION=${APP_VERSION}
+          GIT_SHA=${SHORT_SHA}
+          EOF
+          tar -czf release.tar.gz -C release-staging .
+          rm -rf release-staging
+
+      - name: Upload release bundle artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-bundle
+          path: release.tar.gz
+          retention-days: 7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -53,13 +84,13 @@ jobs:
           push: false
           tags: ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.image_tag }}
           build-args: |
-            APP_VERSION=0.0.0-sha.${{ steps.vars.outputs.short_sha }}
+            APP_VERSION=${{ steps.vars.outputs.app_version }}
             GIT_SHA=${{ steps.vars.outputs.short_sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Scan image with Trivy (fail on fixable CRITICAL/HIGH)
-        # Note: For maximum supply-chain security, pin third-party actions to a full commit SHA.
+        # For maximum supply-chain security, pin third-party actions to a full commit SHA:
         # v0.36.0 -> ed142fd0673e97e23eac54620cfb913e5ce36c25
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -86,70 +117,59 @@ jobs:
             ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.image_tag }}
             ${{ steps.vars.outputs.image_name }}:staging-latest
           build-args: |
-            APP_VERSION=0.0.0-sha.${{ steps.vars.outputs.short_sha }}
+            APP_VERSION=${{ steps.vars.outputs.app_version }}
             GIT_SHA=${{ steps.vars.outputs.short_sha }}
           cache-from: type=gha
 
   deploy-staging:
-    name: Deploy to Staging (altare loopback 26435)
+    name: Deploy to Staging (altare :28816)
     needs: build-and-scan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
       name: staging
+      url: http://nl-ams05.altare.global:28816
     steps:
-      - name: Deploy & smoke-test staging via SSH
-        uses: appleboy/ssh-action@v1.2.3
-        env:
-          IMAGE_NAME: ${{ needs.build-and-scan.outputs.image_name }}
-          IMAGE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
-          CONTAINER_NAME: sprout-up-staging
-          BIND_HOST: 127.0.0.1
-          HOST_PORT: "26435"
-          APP_ENV: staging
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout deploy script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: release-bundle
+
+      - name: Upload bundle & deploy script to altare
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          envs: IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,BIND_HOST,HOST_PORT,APP_ENV,GHCR_USER,GHCR_TOKEN
+          source: "release.tar.gz,scripts/deploy-node-release.sh"
+          target: "/opt/sprout-up/staging/incoming"
+          strip_components: 0
+
+      - name: Deploy & smoke-test staging (port 28816)
+        uses: appleboy/ssh-action@v1.2.3
+        env:
+          RELEASE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: RELEASE_TAG
           script_stop: true
           script: |
-            set -euo pipefail
-            IMAGE_FULL="${IMAGE_NAME}:${IMAGE_TAG}"
-            printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin >/dev/null
-            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-
-            docker pull "${IMAGE_FULL}"
-            docker rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true
-            docker run -d \
-              --name "${CONTAINER_NAME}" \
-              --restart unless-stopped \
-              --read-only \
-              --tmpfs /tmp \
-              --security-opt no-new-privileges:true \
-              -p "${BIND_HOST}:${HOST_PORT}:3000" \
-              -e NODE_ENV=production \
-              -e PORT=3000 \
-              -e APP_ENV="${APP_ENV}" \
-              "${IMAGE_FULL}"
-
-            for i in $(seq 1 15); do
-              if curl -fsS "http://127.0.0.1:${HOST_PORT}/health" | grep -q '"status":"ok"'; then
-                echo "Staging healthy on attempt ${i}!"
-                curl -fsS "http://127.0.0.1:${HOST_PORT}/health"
-                echo ""
-                exit 0
-              fi
-              sleep 2
-            done
-            docker logs --tail 40 "${CONTAINER_NAME}" || true
-            exit 1
+            chmod +x /opt/sprout-up/staging/incoming/scripts/deploy-node-release.sh
+            /opt/sprout-up/staging/incoming/scripts/deploy-node-release.sh \
+              deploy staging "${RELEASE_TAG}" 28816 \
+              /opt/sprout-up/staging/incoming/release.tar.gz
 
   deploy-production:
-    name: Deploy to Production (altare port 26436)
+    name: Deploy to Production (altare :26436)
     needs: [build-and-scan, deploy-staging]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -159,78 +179,43 @@ jobs:
       name: production
       url: ${{ vars.PUBLIC_APP_URL }}
     steps:
-      - name: Deploy & healthcheck production with auto-rollback
-        uses: appleboy/ssh-action@v1.2.3
-        env:
-          IMAGE_NAME: ${{ needs.build-and-scan.outputs.image_name }}
-          IMAGE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
-          CONTAINER_NAME: sprout-up-prod
-          BIND_HOST: 0.0.0.0
-          HOST_PORT: "26436"
-          APP_ENV: production
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout deploy script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: release-bundle
+
+      - name: Upload bundle & deploy script to altare
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          envs: IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,BIND_HOST,HOST_PORT,APP_ENV,GHCR_USER,GHCR_TOKEN
+          source: "release.tar.gz,scripts/deploy-node-release.sh"
+          target: "/opt/sprout-up/production/incoming"
+          strip_components: 0
+
+      - name: Deploy & healthcheck production with auto-rollback (port 26436)
+        uses: appleboy/ssh-action@v1.2.3
+        env:
+          RELEASE_TAG: ${{ needs.build-and-scan.outputs.image_tag }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: RELEASE_TAG
           script_stop: true
           script: |
-            set -euo pipefail
-            mkdir -p /opt/sprout-up
-            PREV_IMAGE=""
-            if docker inspect "${CONTAINER_NAME}" >/dev/null 2>&1; then
-              PREV_IMAGE="$(docker inspect --format '{{.Config.Image}}' "${CONTAINER_NAME}")"
-              echo "${PREV_IMAGE}" > "/opt/sprout-up/${CONTAINER_NAME}.previous_image"
-            fi
-
-            printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin >/dev/null
-            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-
-            IMAGE_FULL="${IMAGE_NAME}:${IMAGE_TAG}"
-            docker pull "${IMAGE_FULL}"
-
-            start_app() {
-              local img="$1"
-              docker rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true
-              docker run -d \
-                --name "${CONTAINER_NAME}" \
-                --restart unless-stopped \
-                --read-only \
-                --tmpfs /tmp \
-                --security-opt no-new-privileges:true \
-                -p "${BIND_HOST}:${HOST_PORT}:3000" \
-                -e NODE_ENV=production \
-                -e PORT=3000 \
-                -e APP_ENV="${APP_ENV}" \
-                "${img}" >/dev/null
-            }
-
-            check_health() {
-              for i in $(seq 1 15); do
-                if curl -fsS "http://127.0.0.1:${HOST_PORT}/health" | grep -q '"status":"ok"'; then
-                  curl -fsS "http://127.0.0.1:${HOST_PORT}/health"
-                  echo ""
-                  return 0
-                fi
-                sleep 2
-              done
-              return 1
-            }
-
-            start_app "${IMAGE_FULL}"
-            if ! check_health; then
-              echo "Production healthcheck failed — rolling back!"
-              docker logs --tail 40 "${CONTAINER_NAME}" || true
-              if [[ -n "${PREV_IMAGE}" && "${PREV_IMAGE}" != "${IMAGE_FULL}" ]]; then
-                start_app "${PREV_IMAGE}"
-                check_health || true
-              fi
-              exit 1
-            fi
-            docker image prune -f >/dev/null 2>&1 || true
+            chmod +x /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh
+            /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh \
+              deploy production "${RELEASE_TAG}" 26436 \
+              /opt/sprout-up/production/incoming/release.tar.gz
 
   notify:
     name: Notify Discord
@@ -247,6 +232,6 @@ jobs:
       - name: Send Discord status notification
         run: |
           jq -n \
-            --arg content "Sprout Up CD (${REPO_NAME}) — status: **${DEPLOY_RESULT}** | image: \`${IMAGE_TAG}\` | <${RUN_URL}>" \
+            --arg content "Sprout Up CD (${REPO_NAME}) — status: **${DEPLOY_RESULT}** | release: \`${IMAGE_TAG}\` | <${RUN_URL}>" \
             '{content: $content}' | \
           curl -fsS -X POST -H "Content-Type: application/json" -d @- "${DISCORD_WEBHOOK_URL}"

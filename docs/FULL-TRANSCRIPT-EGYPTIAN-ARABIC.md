@@ -133,9 +133,9 @@
 1. كود بيتعمله **PR / Push**.
 2. يدخل **CI Checks**: lint، typecheck، matrix tests على Node 20 و 22، build.
 3. بعد ما يعدي ويدخل `main`: نبني **Docker image**، نفحصها بـ **Trivy**، ونرفعها على **GHCR**.
-4. تنزل أوتوماتيك على **Staging** جوه السيرفر (`127.0.0.1:26435`) ويتعملها healthcheck.
+4. تنزل أوتوماتيك على **Staging** لايف على بورت **`28816`** (`http://nl-ams05.altare.global:28816`) ويتعملها healthcheck.
 5. تقف عند **Approval Gate** في GitHub Environments.
-6. أول ما توافق، تنزل على **Production** على بورت **`26436`**، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
+6. أول ما توافق، تنزل على **Production** لايف على بورت **`26436`** (`http://nl-ams05.altare.global:26436`)، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
 7. وعلى الجنب في **CodeQL** و **Dependabot** و **Discord Notifications** و **SemVer Releases** و **Reusable Workflows**.
 
 يلا بقى نقفل الـ slides ونفتح VS Code نشوف الكود اللي هنشتغل عليه!
@@ -843,7 +843,7 @@ cache-to: type=gha,mode=max
 # Chapter 7 — CD to VPS (`altare`), Staging & Approvals (`01:32 – 01:50`)
 
 **Duration**: ~18 minutes  
-**Assets**: GitHub Settings (Secrets & Environments) + VS Code (`.github/workflows/cd.yml`) + GitHub Actions tab + Live Browser (`http://<ALTARE_IP>:26436`) + Terminal (`ssh altare`)
+**Assets**: GitHub Settings (Secrets & Environments) + VS Code (`.github/workflows/cd.yml`, `scripts/deploy-node-release.sh`, `scripts/deploy-remote.sh`) + GitHub Actions tab + Live Browser (`:28816` staging & `:26436` prod) + Terminal (`ssh altare`)
 
 ---
 
@@ -851,40 +851,40 @@ cache-to: type=gha,mode=max
 
 `[CAMERA]`
 
-يا شباب، دلوقتي هنوصل الـ GitHub Actions بتاعنا بسيرفر Linux حقيقي (**`altare`**) عن طريق SSH.
+يا شباب، دلوقتي هنوصل الـ GitHub Actions بتاعنا بسيرفر Linux حقيقي (**`altare`** — `nl-ams05.altare.global`) عن طريق SSH!
 
-*(قبل ما نوري أي شاشة، نصيحة ذهبية لكل واحد بيسجل أو شغال في تيم:)*
-**عمرك ما تستخدم الـ SSH key الشخصي بتاعك في GitHub Secrets!**
-بنعمل **dedicated deploy key** مخصوص للـ CI/CD (المشروحة بالتفصيل في `docs/02-SERVER-SETUP-ALTARE.md`) عشان لو حبيت تلغي صلاحية السيرفر في أي لحظة تمسح سطر واحد من `authorized_keys` وإنت لسه داخل عادي!
+*(وقفة هندسية واقعية جداً بتحصل مع كل DevOps Engineer:*
+السيرفر بتاعنا ده **Altare Sandbox** — يعني container بيشتغل من غير systemd ومن غير صلاحيات nested Docker daemon. فلو جربنا نشغل `dockerd` جواه مش هيشتغل!
+طب المهندس الشاطر يعمل إيه؟ **يوقف؟** لا طبعاً!
+1. الـ **CI** على GitHub Actions لسه بيبني الـ **Docker image** الكاملة، ويفحصها بـ **Trivy**، ويرفعها على **GHCR**!
+2. والـ **CD** بتبعت الـ **release tarball** الثابتة (`dist/`, `public/`, `package.json`, `package-lock.json`, `.env.release`) على `altare` وتعمل **Atomic Symlink Release Deployment** بـ `scripts/deploy-node-release.sh` — نفس الأسلوب اللي بيشتغل بيه Capistrano و Vercel وكتير من سيرفرات الإنتاج الحقيقية!
+3. وكمان حاططلك **`scripts/deploy-remote.sh`** في الـ repo عشان لو استأجرت KVM VPS كامل (زي Hetzner أو DigitalOcean) تقدر تبدل السطرين وتشغل Docker هناك فوراً!*)
 
 `[SCREEN: Browser — GitHub Settings -> Secrets and variables -> Actions]`
 
-أنا ضفت الـ Secrets دي قبل التسجيل (طبعاً GitHub بيخفي قيمتها للأبد — محدش يقدر يرجع يقراها حتى إنت!):
-- **`SSH_HOST`**: عنوان السيرفر.
-- **`SSH_USER`**: اسم المستخدم على السيرفر.
-- **`SSH_PORT`**: بورت SSH.
+أنا ضفت الـ Secrets دي قبل التسجيل (عمرنا ما نستخدم مفتاح SSH الشخصي — عملنا **dedicated deploy key** مخصوص للـ CI/CD):
+- **`SSH_HOST`**: `nl-ams05.altare.global`
+- **`SSH_USER`**: `root`
+- **`SSH_PORT`**: `26433`
 - **`SSH_PRIVATE_KEY`**: المفتاح الخاص بتاع الـ deploy.
-- **`DISCORD_WEBHOOK_URL`**: (اختياري) رابط webhook عشان يبعتلنا تنبيه على Discord لما الـ deploy تخلص أو تفشل!
+- **`DISCORD_WEBHOOK_URL`**: (اختياري) رابط webhook للتنبيهات.
 
-وتحت **Variables** (مش سرية) ضفنا:
-- **`PUBLIC_APP_URL`**: رابط الموقع الخارجي على بورت **`26436`**.
+وتحت **Variables** ضفنا:
+- **`PUBLIC_APP_URL`**: `http://nl-ams05.altare.global:26436`
 
 `[SCREEN: Browser — GitHub Settings -> Environments]`
 
-دلوقتي شوفوا الـ **Environments** — دي الحتة اللي بتطبق مفهوم **Continuous Delivery** اللي شرحناه في أول الكورس!
-عملنا بيئتين:
-1. **`staging`**: من غير approval — أي كود يدخل `main` ويتفحص بـ Trivy، ينزل أوتوماتيك على staging جوه السيرفر!
-2. **`production`**: فعّلنا عليها **`Required reviewers`** وحطينا اسمي — يعني الـ job بتاعة الـ production **هتقف وتستنى موافقة بشرية** قبل ما تلمس بورت `26436`!
-
-*(تفصيلة هندسية حلوة ليكم:* إحنا على السيرفر فاتحين بورت واحد خارجي للعرض وهو **`26436`**. فبدل ما نفتح بورت تاني على الفاضي، خلينا **staging** يشتغل على `127.0.0.1:26435` يعني جوه السيرفر بس (loopback)، وبنختبره بـ `curl` من جوه الـ SSH session! أما **production** شغال على `0.0.0.0:26436` فمتاح في المتصفح قدام العالم كله! ده بالظبط تفكير المهندس الشاطر: قلل البورتات المفتوحة للإنترنت قدر الإمكان!*)
+دلوقتي بص على الجمال في **Environments** — عندنا بيئتين **لايف في المتصفح**:
+1. **`staging`**: `http://nl-ams05.altare.global:28816` — من غير approval، بتتحدث أوتوماتيك مع كل merge على `main`!
+2. **`production`**: `http://nl-ams05.altare.global:26436` — فعّلنا عليها **`Required reviewers`** وحطينا اسمي، فبتقف وتستنى موافقة بشرية قبل ما تلمس بورت `26436`!
 
 ---
 
-## [01:37 – 01:44] Walking Through `.github/workflows/cd.yml`
+## [01:37 – 01:44] Walking Through `.github/workflows/cd.yml` & Atomic Symlinks
 
-`[SCREEN: VS Code — open .github/workflows/cd.yml]`
+`[SCREEN: VS Code — open .github/workflows/cd.yml and scripts/deploy-node-release.sh]`
 
-تعالوا نراجع ملف `.github/workflows/cd.yml` بسرعة عشان كل سطر فيه يثبت في دماغك:
+تعالوا نشوف **4 خطوات** جوه `.github/workflows/cd.yml`:
 
 1. فوق خالص:
 ```yaml
@@ -892,91 +892,78 @@ concurrency:
   group: cd-main
   cancel-in-progress: false
 ```
-فاكر الفرق عن `ci.yml`؟ هنا **`cancel-in-progress: false`**! لو اتنين deploys جم ورا بعض، التانية تستنى الأولى تخلص — **ممنوع تقطع deploy في النص!**
+هنا **`cancel-in-progress: false`** — ممنوع تقطع deploy في النص!
 
 2. **Job 1: `build-and-scan`**
-   - بتحسب `short_sha` و `image_tag=sha-xxxxxxx` و `image_name` (lowercase).
-   - بتبني الـ Docker image محلياً بـ `APP_VERSION` و `GIT_SHA` جواها.
-   - بتشغل **Trivy** — لو فيها ثغرة Critical/High ليها حل، **كل اللي بعدها بيقف!**
-   - بتعمل `login` لـ GHCR وترفع الصورتين: `sha-xxxxxxx` (الثابتة) و `staging-latest`.
-   - وبتصدر الـ `outputs` عشان الـ jobs اللي بعدها تعرف أنهي tag بالظبط تسحبه!
+   - بتحسب `short_sha` و `image_tag=sha-xxxxxxx` و `app_version`.
+   - بتبني `release.tar.gz` جواها `dist/` و `public/` و `package.json` و `package-lock.json` و `.env.release` (فيه `APP_VERSION` و `GIT_SHA`)، وبترفعها كـ **artifact**.
+   - **وفي نفس الوقت** بتبني الـ **Docker image**، بتفحصها بـ **Trivy** (لو في ثغرة Critical/High ليها حل، **كل اللي بعدها بيقف!**)، وبترفعها على **GHCR**!
 
-3. **Job 2: `deploy-staging`**
-   - `needs: build-and-scan` و `environment: staging`.
-   - بتستخدم `appleboy/ssh-action@v1.2.3`.
-   - بتعمل `docker login ghcr.io` مؤقت بالـ token عن طريق `--password-stdin` (أأمن بكتير من `-p` عشان الـ password متبانش في `ps`!) وبعدين حطينا **`trap 'docker logout ghcr.io' EXIT`** عشان أول ما السكريبت يخلص — حتى لو فشل — يمسح الـ login من السيرفر فوراً!
-   - بتعمل `docker pull`، تشيل الـ container القديم، تشغل `sprout-up-staging` على `127.0.0.1:26435` بـ `--read-only` و `--tmpfs /tmp` و `--security-opt no-new-privileges:true`!
-   - وبعدين **smoke test loop**: بتخبط على `http://127.0.0.1:26435/health` لحد 15 مرة وتستنى `"status":"ok"`. لو مردّش، بتطبع آخر 40 سطر logs وتفشل الـ job **قبل ما نقرب من الـ production أصلاً!**
+3. **Job 2: `deploy-staging` (`:28816`)**
+   - بتستخدم **`actions/download-artifact@v8`** تنزل نفس الـ `release.tar.gz` بالظبط.
+   - بـ **`appleboy/scp-action@v1`** بتبعت الـ tarball و `deploy-node-release.sh` للسيرفر.
+   - بـ **`appleboy/ssh-action@v1.2.3`** بتشغل `deploy-node-release.sh deploy staging <tag> 28816 <tarball>`.
 
-4. **Job 3: `deploy-production`**
-   - `needs: [build-and-scan, deploy-staging]` و `environment: name: production`.
-   - الأول بتحفظ اسم الصورة القديمة اللي شغالة حالياً في `PREV_IMAGE`!
-   - تشغل الصورة الجديدة على `0.0.0.0:26436` وتعمل `check_health`.
-   - **بص السحر هنا — Auto-Rollback!**
-     ```bash
-     if ! check_health; then
-       echo "Production healthcheck failed — rolling back!"
-       if [[ -n "${PREV_IMAGE}" && "${PREV_IMAGE}" != "${IMAGE_FULL}" ]]; then
-         start_app "${PREV_IMAGE}"
-         check_health || true
-       fi
-       exit 1
-     fi
-     ```
-     يعني لو الصورة الجديدة وقعت وقت التشغيل أو فيها bug بتمنع `/health` يرد… **السكريبت نفسه في ثواني بيرجع الـ container القديم يشتغل تاني**, وبيخلي الـ GitHub Action **حمراء** عشان يوصلك إنذار! السايت ميفضلش واقع!
+   *بص الفكرة العبقرية جوه `deploy-node-release.sh`:*
+   ```
+   /opt/sprout-up/production/
+     releases/
+       sha-a1b2c3d/
+       v1.0.0/
+       v1.1.0/
+     current -> releases/v1.1.0
+     previous -> releases/v1.0.0
+     app.pid
+     app.log
+   ```
+   كل release في فولدر مستقل وثابت! بنعمل symlink swap على `current`، نشغل Node بـ `setsid nohup ... </dev/null >> app.log 2>&1 &` (عشان الـ SSH session متعلّقش!)، ونضرب **`/health`** لحد 15 محاولة!
+   ولو الـ `/health` فشل؟ **Auto-Rollback**: السكريبت نفسه بيرجع `current` لـ `previous` ويشغّل النسخة القديمة فوراً ويطلع `exit 1` عشان GitHub يبعتلك إنذار!
+
+4. **Job 3: `deploy-production` (`:26436`)**
+   - واقفة عند **`environment: production`** مستنية زرار الـ Approve!
+   - نفس السكريبت بالظبط، على بورت **`26436`**!
 
 5. **Job 4: `notify`**
-   - `if: always() && env.DISCORD_WEBHOOK_URL != ''`
-   - كلمة **`if: always()`** مهمة جداً: لإن لو `deploy-production` فشلت، GitHub في العادي بتعمل skip لأي job بعدها! إحنا عايزين الإشعار ييجي **في النجاح وفي الفشل** — بالذات في الفشل!
+   - `if: always() && env.DISCORD_WEBHOOK_URL != ''` عشان التنبيه يوصلك **في النجاح وفي الفشل**!
 
 ---
 
-## [01:44 – 01:50] Live Deployment & Watching Port `26436` Update!
-
-`[SCREEN: VS Code — add a visible course in src/data/courses.ts or commit cd.yml]`
-
-يلا نشوف ده بيحصل قدام عنينا لايف!
-هنعمل commit و push (عبر PR طبعاً عشان `main` محمية!) لـ `cd.yml` وكل ملفات الـ Docker والأمان.
+## [01:44 – 01:50] Live Deployment — Two Tabs Side by Side!
 
 `[SCREEN: Browser — GitHub repo -> Actions tab -> CD workflow]`
 
-`[PAUSE: 15s — watch build-and-scan finish (Trivy green, GHCR pushed), then deploy-staging turns green]`
+`[PAUSE: 15s — watch build-and-scan finish, then deploy-staging turns green]`
 
-الله! بصوا على الـ pipeline دلوقتي:
-1. `Build, Scan & Push Image`: **✓ خضراء** — بنت الصورة، عدت من Trivy، ورفعتها على GHCR.
-2. `Deploy to Staging (altare loopback 26435)`: **✓ خضراء** — نزلت على `altare` وعدت الـ `/health` smoke test!
-3. **`Deploy to Production (altare port 26436)`**: **🟡 WAITING (صفراء)!** مستنية موافقتك إنت!
+يلا نتفرج على السحر بعنينا:
+1. `Build, Scan & Push`: **✓ خضراء!**
+2. `Deploy to Staging (altare :28816)`: **✓ خضراء!**
+3. **`Deploy to Production (altare :26436)`**: **🟡 WAITING!**
 
-هتلاقي زرار فوق اسمه **`Review deployments`**.
-نضغط عليه ← نعلم على `production` ← ممكن نكتب comment زي `"Staging verified, shipping to Sprout Up learners!"` ← وندوس **`Approve and deploy`**!
+دلوقتي افتح تابين جنب بعض:
+- **Staging**: `http://nl-ams05.altare.global:28816` → **متحدثة فعلاً** وبتقول `STAGING` والـ SHA الجديد!
+- **Production**: `http://nl-ams05.altare.global:26436` → **لسه على النسخة القديمة** لإنك لسه مدوستش Approve!
+
+`[SCREEN: Browser — click Review deployments -> Approve and deploy]`
+
+ندوس **`Review deployments`** ← نعلم على `production` ← **`Approve and deploy`**!
 
 `[PAUSE: 10s — wait for deploy-production and notify to turn green]`
 
-**أخضر بالكامل!**
-ودلوقتي اللحظة الحاسمة — نفتح التاب التانية في المتصفح ونعمل refresh على **`http://<ALTARE_IP>:26436`**.
-
-`[SCREEN: Browser — http://<ALTARE_IP>:26436]`
-
-بصوا قدامكم:
+نعمل Refresh على **`http://nl-ams05.altare.global:26436`**…
+**أهيه لايف قدامكم!**
 - **`✓ Healthy & Ready`**
 - **Environment**: **`PRODUCTION`**
-- **Deployed Version**: `0.0.0-sha.xxxxxxx`
-- **Git Commit SHA**: نفس رقم الـ commit اللي على GitHub بالظبط!
-- **والكورسات كلها شغالة لايف على الإنترنت!**
+- **Deployed Version** & **Git Commit SHA** متطابقين مع GitHub بالظبط!
 
-وخلينا نتأكد كمان من جوه السيرفر بـ SSH:
+وللتأكيد من جوه السيرفر بـ SSH:
 
 `[COMMAND]`
 ```bash
-ssh altare "docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'"
+ssh altare "ls -la /opt/sprout-up/staging /opt/sprout-up/production"
+ssh altare "curl -s http://127.0.0.1:28816/health; echo; curl -s http://127.0.0.1:26436/health"
 ```
 
-أهو قدامك: الاتنين containers شغالين جنب بعض نضافة وأمان:
-- `sprout-up-staging` على `127.0.0.1:26435->3000`
-- `sprout-up-prod` على `0.0.0.0:26436->3000`
-
-لو وقفت الكورس هنا بس، إنت بقيت سابق 80% من المتخرجين الجدد.
-بس إحنا لسه فاضلنا 12 دقيقة في Chapter 8 نكمّل بيهم التاتش الاحترافي الأخير: **SemVer Releases**، **Discord Alert**، **1-Click Rollback**، و **Reusable Workflows**!
+كده عندك **staging** و **production** لايف، مع Docker/Trivy/GHCR في الـ CI، ومع symlink rollback على السيرفر! يلا نقفل الكورس في Chapter 8 بـ **SemVer Releases** و **Discord** و **1-Click Rollback**!
 
 
 ---
@@ -1007,10 +994,10 @@ on:
       - "v*.*.*"
 ```
 أول ما تعمل `git tag v1.0.0` وتعمل `git push origin v1.0.0`:
-1. `docker/metadata-action@v6` بتطلع أوتوماتيك 3 tags للصورة: `1.0.0` و `1.0` و `latest`.
-2. بتبني الصورة بـ `APP_VERSION=v1.0.0` وتدفعها لـ GHCR.
-3. `softprops/action-gh-release@v3` بتفتحلك صفحة **GitHub Release** رسمية وفيها **auto-generated release notes** بكل الـ PRs اللي اتعملها merge من آخر release!
-4. وتنزل `1.0.0` على production (بورت `26436`) بعد الـ approval!
+1. `docker/metadata-action@v6` بتطلع أوتوماتيك 3 tags للصورة على GHCR: `1.0.0` و `1.0` و `latest`.
+2. بتبني `sprout-up-v1.0.0.tar.gz` وتبني وتدفع Docker image بـ `APP_VERSION=v1.0.0`.
+3. `softprops/action-gh-release@v3` بتفتحلك صفحة **GitHub Release** رسمية وفيها **auto-generated release notes** ومرفق معاها ملف `sprout-up-v1.0.0.tar.gz`!
+4. وتنزل `v1.0.0` على production (`http://nl-ams05.altare.global:26436`) بعد الـ approval!
 
 يلا نجرب `v1.0.0` حالاً!
 
@@ -1055,21 +1042,21 @@ git push origin v1.1.0
 `[SCREEN: VS Code — open .github/workflows/rollback.yml]`
 
 بص ملف `rollback.yml`:
-- بيشتغل بـ `workflow_dispatch` وبيطلب منك input واحد بس: **`image_tag`**.
-- عملنا validation بسيط بالـ regex (`^[a-zA-Z0-9._-]+$`) عشان محدش يدخل رموز غريبة في الـ shell.
+- بيشتغل بـ `workflow_dispatch` وبيطلب منك input واحد بس: **`release_tag`**.
+- بيفحصه بالـ regex (`^[a-zA-Z0-9._-]+$`) عشان محدش يدخل رموز غريبة في الـ shell.
 - وبنفس `concurrency: cd-main` عشان ميتصادمش مع أي deploy تاني شغال.
 
 `[SCREEN: Browser — Actions -> Rollback Production -> Run workflow]`
 
-نكتب `image_tag`: **`1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
+نكتب `release_tag`: **`v1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
 
-`[PAUSE: 12s — watch rollback finish and refresh http://<ALTARE_IP>:26436]`
+`[PAUSE: 10s — watch rollback finish and refresh http://nl-ams05.altare.global:26436]`
 
 اعمل Refresh لبورت **`26436`**…
 **شوفوا بعينيكم!**
 - النسخة رجعت فوراً لـ **`v1.0.0`**!
 - والـ Git SHA رجع بتاع **`v1.0.0`**!
-- وكورس `Kubernetes 101` اختفى — من غير ما نلمس سطر كود واحد ومن غير ما نعمل `docker build` من الأول! في أقل من نص دقيقة!
+- وكورس `Kubernetes 101` اختفى — من غير ما نلمس سطر كود واحد ومن غير ما نعمل build من الأول! الـ symlink اتبدل والـ process اتعاد تشغيله في ثواني!
 
 ده معنى كلمة **Immutable Artifacts + Fast Rollback**.
 

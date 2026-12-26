@@ -43,11 +43,12 @@ npm run build
 - **GitHub Settings Click-by-Click**: [`docs/04-GITHUB-SETTINGS-GUIDE.md`](docs/04-GITHUB-SETTINGS-GUIDE.md)
 - **Visual Slides & Diagrams**: [`docs/slides.html`](docs/slides.html) (open in your browser — press `←` / `→` to navigate, `N` to toggle speaker notes)
 
-## Production Security Highlights
-
-- Non-root Docker runtime (`USER node`), read-only root filesystem, `no-new-privileges:true`
-- Least-privilege `permissions:` per workflow & job
-- Immutable `sha-<7chars>` and SemVer image tags (never blindly redeploying `:latest`)
-- Trivy image scanning + CodeQL SAST + Dependabot weekly updates
-- Environment protection & manual approval gate before shipping to port `26436`
-- Automatic rollback on failed `/health` smoke test + manual `Rollback Production` workflow
+- **Live Demo URLs** (on Altare Sandbox):
+  - Staging: `http://nl-ams05.altare.global:28816`
+  - Production: `http://nl-ams05.altare.global:26436`
+- **Production & Security Highlights**:
+  - Multi-stage Docker image (`USER node`, `HEALTHCHECK`) built, scanned by **Trivy**, and pushed to **GHCR** (`sha-<7chars>` & SemVer tags)
+  - Atomic symlink Node.js releases on Altare Sandbox via [`scripts/deploy-node-release.sh`](scripts/deploy-node-release.sh) (plus [`scripts/deploy-remote.sh`](scripts/deploy-remote.sh) Docker VPS variant for KVM servers with `dockerd`)
+  - Least-privilege `permissions:` per workflow & job, CodeQL SAST, Dependabot weekly updates
+  - Environment protection & manual approval gate before shipping to port `26436`
+  - Automatic rollback on failed `/health` smoke test + manual `Rollback Production` workflow

@@ -62,16 +62,16 @@ git push -u origin feat/broken-test
   - Never interpolate `${{ github.event.pull_request.title }}` directly inside `run:`
   - Never commit `.env` or SSH private keys
 
-### Chapter 7 (`01:32 – 01:50`) — CD to `altare` (Port `26436`)
+### Chapter 7 (`01:32 – 01:50`) — CD to `altare` (Staging `:28816` & Prod `:26436`)
 - Show Secrets page **names only** (never reveal values!).
-- Show `staging` & `production` Environments (with Required Reviewers on `production`).
-- Merge a small visible change to `main` (e.g. add a new course `"System Design for Fresh Grads"` in `src/data/courses.ts` and bump dashboard subtitle/version text if desired).
-- Watch `cd.yml` run: Build & Scan -> Push -> Staging (`127.0.0.1:26435`) -> **WAITING FOR APPROVAL** -> click **Review deployments -> Approve and deploy** -> Production (`0.0.0.0:26436`).
-- Refresh `http://<ALTARE_IP>:26436` on camera — students see the new SHA, healthy badge, and course live!
+- Show `staging` (`http://nl-ams05.altare.global:28816`) & `production` (`http://nl-ams05.altare.global:26436`) Environments (Required Reviewers on `production`).
+- Merge a small visible change to `main` (e.g. add a new course `"System Design for Fresh Grads"` in `src/data/courses.ts`).
+- Watch `cd.yml` run: Build Docker + Release Bundle -> Trivy Scan -> GHCR Push -> Staging (`:28816` updates live!) -> **WAITING FOR APPROVAL** -> open **both** `:28816` and `:26436` side by side so students see staging already updated while production is still on the old version!
+- Click **Review deployments -> Approve and deploy** -> refresh `http://nl-ams05.altare.global:26436` — production catches up live!
 - Optional terminal proof on `altare`:
 ```bash
-ssh altare "docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'"
-ssh altare "curl -s http://127.0.0.1:26435/health"
+ssh altare "ls -la /opt/sprout-up/staging /opt/sprout-up/production"
+ssh altare "curl -s http://127.0.0.1:28816/health; echo; curl -s http://127.0.0.1:26436/health"
 ```
 
 ### Chapter 8 (`01:50 – 02:02`) — SemVer, Discord, Rollback & Reusable CI
@@ -90,9 +90,9 @@ git push origin main
 git tag v1.1.0
 git push origin v1.1.0
 ```
-- Refresh port `26436` → shows `v1.1.0` + `"Kubernetes 101"` + Discord notification arrives!
-- Now demonstrate **1-click rollback**: Actions -> **Rollback Production** -> Run workflow -> `image_tag: 1.0.0`!
-- Refresh port `26436` → reverts cleanly back to **`v1.0.0`** without `"Kubernetes 101"`!
+- Refresh `http://nl-ams05.altare.global:26436` → shows `v1.1.0` + `"Kubernetes 101"` + GitHub Release has both the Docker image on GHCR and `sprout-up-v1.1.0.tar.gz` asset!
+- Now demonstrate **1-click rollback**: Actions -> **Rollback Production** -> Run workflow -> `release_tag: v1.0.0` (or `1.0.0`)!
+- Refresh port `26436` → reverts cleanly back to **`v1.0.0`** in seconds!
 - Briefly open `.github/workflows/reusable-node-ci.yml` (2 minutes max) to explain DRY pipelines across microservices.
 
 ---

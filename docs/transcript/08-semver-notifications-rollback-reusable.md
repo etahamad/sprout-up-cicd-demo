@@ -24,10 +24,10 @@ on:
       - "v*.*.*"
 ```
 أول ما تعمل `git tag v1.0.0` وتعمل `git push origin v1.0.0`:
-1. `docker/metadata-action@v6` بتطلع أوتوماتيك 3 tags للصورة: `1.0.0` و `1.0` و `latest`.
-2. بتبني الصورة بـ `APP_VERSION=v1.0.0` وتدفعها لـ GHCR.
-3. `softprops/action-gh-release@v3` بتفتحلك صفحة **GitHub Release** رسمية وفيها **auto-generated release notes** بكل الـ PRs اللي اتعملها merge من آخر release!
-4. وتنزل `1.0.0` على production (بورت `26436`) بعد الـ approval!
+1. `docker/metadata-action@v6` بتطلع أوتوماتيك 3 tags للصورة على GHCR: `1.0.0` و `1.0` و `latest`.
+2. بتبني `sprout-up-v1.0.0.tar.gz` وتبني وتدفع Docker image بـ `APP_VERSION=v1.0.0`.
+3. `softprops/action-gh-release@v3` بتفتحلك صفحة **GitHub Release** رسمية وفيها **auto-generated release notes** ومرفق معاها ملف `sprout-up-v1.0.0.tar.gz`!
+4. وتنزل `v1.0.0` على production (`http://nl-ams05.altare.global:26436`) بعد الـ approval!
 
 يلا نجرب `v1.0.0` حالاً!
 
@@ -72,21 +72,21 @@ git push origin v1.1.0
 `[SCREEN: VS Code — open .github/workflows/rollback.yml]`
 
 بص ملف `rollback.yml`:
-- بيشتغل بـ `workflow_dispatch` وبيطلب منك input واحد بس: **`image_tag`**.
-- عملنا validation بسيط بالـ regex (`^[a-zA-Z0-9._-]+$`) عشان محدش يدخل رموز غريبة في الـ shell.
+- بيشتغل بـ `workflow_dispatch` وبيطلب منك input واحد بس: **`release_tag`**.
+- بيفحصه بالـ regex (`^[a-zA-Z0-9._-]+$`) عشان محدش يدخل رموز غريبة في الـ shell.
 - وبنفس `concurrency: cd-main` عشان ميتصادمش مع أي deploy تاني شغال.
 
 `[SCREEN: Browser — Actions -> Rollback Production -> Run workflow]`
 
-نكتب `image_tag`: **`1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
+نكتب `release_tag`: **`v1.0.0`** → ندوس **Run workflow** → نوافق على `production`!
 
-`[PAUSE: 12s — watch rollback finish and refresh http://<ALTARE_IP>:26436]`
+`[PAUSE: 10s — watch rollback finish and refresh http://nl-ams05.altare.global:26436]`
 
 اعمل Refresh لبورت **`26436`**…
 **شوفوا بعينيكم!**
 - النسخة رجعت فوراً لـ **`v1.0.0`**!
 - والـ Git SHA رجع بتاع **`v1.0.0`**!
-- وكورس `Kubernetes 101` اختفى — من غير ما نلمس سطر كود واحد ومن غير ما نعمل `docker build` من الأول! في أقل من نص دقيقة!
+- وكورس `Kubernetes 101` اختفى — من غير ما نلمس سطر كود واحد ومن غير ما نعمل build من الأول! الـ symlink اتبدل والـ process اتعاد تشغيله في ثواني!
 
 ده معنى كلمة **Immutable Artifacts + Fast Rollback**.
 

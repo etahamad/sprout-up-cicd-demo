@@ -131,9 +131,9 @@
 1. كود بيتعمله **PR / Push**.
 2. يدخل **CI Checks**: lint، typecheck، matrix tests على Node 20 و 22، build.
 3. بعد ما يعدي ويدخل `main`: نبني **Docker image**، نفحصها بـ **Trivy**، ونرفعها على **GHCR**.
-4. تنزل أوتوماتيك على **Staging** جوه السيرفر (`127.0.0.1:26435`) ويتعملها healthcheck.
+4. تنزل أوتوماتيك على **Staging** لايف على بورت **`28816`** (`http://nl-ams05.altare.global:28816`) ويتعملها healthcheck.
 5. تقف عند **Approval Gate** في GitHub Environments.
-6. أول ما توافق، تنزل على **Production** على بورت **`26436`**، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
+6. أول ما توافق، تنزل على **Production** لايف على بورت **`26436`** (`http://nl-ams05.altare.global:26436`)، ولو الـ `/health` فشل يحصل **auto-rollback** لوحده!
 7. وعلى الجنب في **CodeQL** و **Dependabot** و **Discord Notifications** و **SemVer Releases** و **Reusable Workflows**.
 
 يلا بقى نقفل الـ slides ونفتح VS Code نشوف الكود اللي هنشتغل عليه!

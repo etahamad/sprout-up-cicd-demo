@@ -1,4 +1,6 @@
 # Step 06 — Minimal CD deploy over SSH to altare port 26436 (Chapter 7)
+# Uses atomic symlink releases via scripts/deploy-node-release.sh on Altare Sandbox
+# (where Docker daemon cannot run). For a full Docker-enabled VPS, see scripts/deploy-remote.sh.
 name: Simple SSH Deploy
 
 on:
@@ -12,31 +14,44 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ vars.PUBLIC_APP_URL }}
+      url: http://nl-ams05.altare.global:26436
     steps:
-      - name: Deploy container via SSH
-        uses: appleboy/ssh-action@v1.2.3
-        env:
-          IMAGE_FULL: ghcr.io/${{ github.repository }}:latest
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Build release tarball
+        run: |
+          npm ci && npm run build
+          SHORT_SHA="$(echo "${GITHUB_SHA}" | cut -c1-7)"
+          mkdir -p pkg && cp -r dist public package.json package-lock.json pkg/
+          printf "APP_VERSION=0.0.0-sha.%s\nGIT_SHA=%s\n" "${SHORT_SHA}" "${SHORT_SHA}" > pkg/.env.release
+          tar -czf release.tar.gz -C pkg .
+
+      - name: Upload bundle & script
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          envs: IMAGE_FULL,GHCR_USER,GHCR_TOKEN
+          source: "release.tar.gz,scripts/deploy-node-release.sh"
+          target: "/opt/sprout-up/production/incoming"
+
+      - name: Deploy & healthcheck port 26436
+        uses: appleboy/ssh-action@v1.2.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
           script_stop: true
           script: |
-            set -euo pipefail
-            IMAGE_LOWER="$(echo "${IMAGE_FULL}" | tr '[:upper:]' '[:lower:]')"
-            printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin >/dev/null
-            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-            docker pull "${IMAGE_LOWER}"
-            docker rm -f sprout-up-prod >/dev/null 2>&1 || true
-            docker run -d --name sprout-up-prod --restart unless-stopped \
-              -p 0.0.0.0:26436:3000 \
-              -e APP_ENV=production \
-              "${IMAGE_LOWER}"
-            sleep 3
-            curl -fsS http://127.0.0.1:26436/health
+            SHORT_SHA="$(date +%s)"
+            chmod +x /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh
+            /opt/sprout-up/production/incoming/scripts/deploy-node-release.sh \
+              deploy production "manual-${SHORT_SHA}" 26436 \
+              /opt/sprout-up/production/incoming/release.tar.gz

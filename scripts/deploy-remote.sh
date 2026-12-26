@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Idempotent deploy script executed on the VPS (altare) via SSH.
+# Docker VPS Variant (for full KVM VPS hosts where Docker Engine daemon runs).
+# Note: Unprivileged sandboxes like Altare Sandbox cannot start dockerd, so the
+# live course workflows use scripts/deploy-node-release.sh (atomic Node symlink releases)
+# while CI still builds, scans (Trivy), and pushes the Docker image to GHCR.
+#
+# Idempotent deploy script executed on a Docker-enabled VPS via SSH.
 # Automatically rolls back to the previous image tag if the healthcheck fails.
 #
 # Required env vars:

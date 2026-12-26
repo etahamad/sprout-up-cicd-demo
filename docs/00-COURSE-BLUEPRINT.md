@@ -6,7 +6,7 @@
 - **Language**: Egyptian Arabic (with English technical terms kept in English)
 - **Total Duration**: ~120 minutes (2 hours)
 - **Target Audience**: Computer science students & fresh graduates in Egypt (familiar with basic Git, JavaScript/TypeScript, and basic Docker concepts — we still briefly recap what each piece does so nobody gets lost)
-- **Live Server**: SSH alias `altare`, external app port `26436` (staging runs safely on loopback `127.0.0.1:26435` so no second firewall port is required)
+- **Live Server**: SSH alias `altare` (`nl-ams05.altare.global:26433`), Staging **`http://nl-ams05.altare.global:28816`**, Production **`http://nl-ams05.altare.global:26436`** (atomic Node symlink releases on Altare Sandbox; Docker + Trivy + GHCR run in GitHub Actions, plus `scripts/deploy-remote.sh` included for Docker-enabled VPS hosts)
 
 ---
 
@@ -35,7 +35,7 @@ By the end of this 2-hour course, a fresh graduate will be able to:
 | 4 | Branch Protection & Failure Debugging | `00:50 – 01:02` | 12 min | GitHub Ruleset on `main`, intentional broken test PR (blocked merge), read Actions logs, fix & push green PR, merge | `docs/transcript/04-branch-protection-and-failures.md` |
 | 5 | Hardened Docker & GHCR | `01:02 – 01:20` | 18 min | Multi-stage `Dockerfile`, `.dockerignore`, `USER node`, `HEALTHCHECK`, `04-docker-build-ghcr.yml`, GHCR Packages UI, immutable `sha-` tags vs `:latest` | `docs/transcript/05-docker-and-ghcr.md` |
 | 6 | Security: Trivy, CodeQL & Dependabot | `01:20 – 01:32` | 12 min | `05-security-trivy.yml`, `codeql.yml`, `dependabot.yml`, Security tab overview, `permissions`, `${{ }}` injection warning, SHA pinning (2026 Trivy supply-chain lesson) | `docs/transcript/06-security-trivy-codeql-dependabot.md` |
-| 7 | CD to VPS (`altare`), Staging & Approvals | `01:32 – 01:50` | 18 min | SSH secrets, `staging` (`127.0.0.1:26435`) -> `production` (`0.0.0.0:26436`) with Required Reviewers approval gate, live browser refresh on port `26436`, healthcheck auto-rollback | `docs/transcript/07-cd-ssh-altare-environments.md` |
+| 7 | CD to VPS (`altare`), Staging & Approvals | `01:32 – 01:50` | 18 min | SSH secrets, live `staging` (`:28816`) -> `production` (`:26436`) with Required Reviewers approval gate, atomic symlink releases, live side-by-side browser refresh, healthcheck auto-rollback (+ `deploy-remote.sh` Docker VPS note) | `docs/transcript/07-cd-ssh-altare-environments.md` |
 | 8 | SemVer Releases, Alerts, Rollback & Reusable CI | `01:50 – 02:02` | 12 min | Push `v1.0.0` & `v1.1.0` (`release.yml`), Discord webhook (`notify`), manual `rollback.yml` back to `1.0.0`, `reusable-node-ci.yml`, interview tips & Sprout Up outro | `docs/transcript/08-semver-notifications-rollback-reusable.md` |
 
 ---

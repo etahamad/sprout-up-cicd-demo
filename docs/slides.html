@@ -406,7 +406,7 @@
 
             <rect x="478" y="60" width="128" height="80" rx="10" fill="var(--accent)"/>
             <text x="542" y="96" fill="#fff">Staging</text>
-            <text x="542" y="118" fill="#fff" font-size="12">127.0.0.1:26435</text>
+            <text x="542" y="118" fill="#fff" font-size="12">altare :28816</text>
 
             <text x="622" y="106" fill="currentColor" font-size="22">→</text>
 
@@ -480,7 +480,7 @@
         <div class="grid-3">
           <div class="box"><h3><code>vMAJOR.MINOR.PATCH</code></h3><p><code>v1.0.0</code> -> <code>v1.1.0</code> triggers automated GitHub Release notes + tagged Docker image.</p></div>
           <div class="box"><h3>Auto-Rollback</h3><p>If <code>/health</code> fails after deploy, the script immediately restarts the previous container image.</p></div>
-          <div class="box"><h3>Manual Rollback</h3><p>Trigger <code>Rollback Production</code> with <code>image_tag: 1.0.0</code> — dashboard reverts live on port <code>26436</code>.</p></div>
+          <div class="box"><h3>Manual Rollback</h3><p>Trigger <code>Rollback Production</code> with <code>release_tag: v1.0.0</code> — symlink flips live on port <code>26436</code>.</p></div>
         </div>
       </section>
 

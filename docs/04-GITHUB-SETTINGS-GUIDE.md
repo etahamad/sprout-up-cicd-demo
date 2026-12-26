@@ -21,16 +21,16 @@ Go to **Settings -> Secrets and variables -> Actions**:
 ### Repository Secrets
 | Name | Value |
 | --- | --- |
-| `SSH_HOST` | Hostname / IP of `altare` |
-| `SSH_USER` | SSH username on `altare` |
-| `SSH_PORT` | SSH port on `altare` (e.g. `22`) |
+| `SSH_HOST` | `nl-ams05.altare.global` |
+| `SSH_USER` | `root` |
+| `SSH_PORT` | `26433` |
 | `SSH_PRIVATE_KEY` | Dedicated deploy private key (`sprout_up_deploy_key`) |
 | `DISCORD_WEBHOOK_URL` | *(Optional)* Discord webhook URL for deployment alerts |
 
 ### Repository Variables
 | Name | Value |
 | --- | --- |
-| `PUBLIC_APP_URL` | `http://<ALTARE_IP>:26436` |
+| `PUBLIC_APP_URL` | `http://nl-ams05.altare.global:26436` |
 
 ---
 
